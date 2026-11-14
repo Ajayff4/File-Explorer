@@ -21,8 +21,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-
-
 class QrScannerScreen extends ConsumerStatefulWidget {
   const QrScannerScreen({super.key});
 
@@ -79,7 +77,8 @@ class _ScanTab extends ConsumerStatefulWidget {
   ConsumerState<_ScanTab> createState() => _ScanTabState();
 }
 
-class _ScanTabState extends ConsumerState<_ScanTab> with WidgetsBindingObserver {
+class _ScanTabState extends ConsumerState<_ScanTab>
+    with WidgetsBindingObserver {
   final MobileScannerController _controller = MobileScannerController(
     formats: const [BarcodeFormat.qrCode],
     detectionSpeed: DetectionSpeed.noDuplicates,
@@ -712,7 +711,8 @@ class _GenerateTabState extends ConsumerState<_GenerateTab> {
         ),
         const SizedBox(height: 12),
         if (_useGradient) ...[
-          Text('Gradient colors', style: Theme.of(context).textTheme.labelMedium),
+          Text('Gradient colors',
+              style: Theme.of(context).textTheme.labelMedium),
           const SizedBox(height: 6),
           _ColorTile(
             label: 'Start',
@@ -857,7 +857,7 @@ class _GenerateTabState extends ConsumerState<_GenerateTab> {
             ],
           ],
         ),
-          if (_logo != null)
+        if (_logo != null)
           Padding(
             padding: const EdgeInsets.only(top: 12),
             child: Row(
@@ -1032,8 +1032,7 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
     _v = hsv.value;
   }
 
-  Color get _color =>
-      HSVColor.fromAHSV(1, _h, _s, _v).toColor();
+  Color get _color => HSVColor.fromAHSV(1, _h, _s, _v).toColor();
 
   @override
   Widget build(BuildContext context) {
@@ -1055,9 +1054,12 @@ class _CustomColorDialogState extends State<_CustomColorDialog> {
               ),
             ),
             const SizedBox(height: 16),
-            _hueSlider('Hue', _h, 0, 360, (value) => setState(() => _h = value)),
-            _hueSlider('Saturation', _s, 0, 1, (value) => setState(() => _s = value)),
-            _hueSlider('Brightness', _v, 0, 1, (value) => setState(() => _v = value)),
+            _hueSlider(
+                'Hue', _h, 0, 360, (value) => setState(() => _h = value)),
+            _hueSlider(
+                'Saturation', _s, 0, 1, (value) => setState(() => _s = value)),
+            _hueSlider(
+                'Brightness', _v, 0, 1, (value) => setState(() => _v = value)),
           ],
         ),
       ),

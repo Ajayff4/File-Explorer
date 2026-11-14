@@ -145,7 +145,7 @@ class _Package {
 String? _opfPath(String containerXml) {
   try {
     final document = XmlDocument.parse(containerXml);
-    for (final element in document.findAllElements('rootfile')) {
+    for (final element in _findElements(document, 'rootfile')) {
       final path = element.getAttribute('full-path');
       if (path != null && path.trim().isNotEmpty) {
         return _normalizeArchivePath(path);
@@ -173,7 +173,7 @@ _Package _parsePackage(String opfXml, String opfPath) {
 
   final manifest = <String, String>{};
   final manifestMediaTypes = <String, String>{};
-  for (final item in document.findAllElements('item')) {
+  for (final item in _findElements(document, 'item')) {
     final id = item.getAttribute('id');
     final href = item.getAttribute('href');
     if (id == null || href == null) {
@@ -189,7 +189,7 @@ _Package _parsePackage(String opfXml, String opfPath) {
   }
 
   final spine = <_SpineItem>[];
-  for (final itemref in document.findAllElements('itemref')) {
+  for (final itemref in _findElements(document, 'itemref')) {
     final idref = itemref.getAttribute('idref');
     if (idref == null) {
       continue;
@@ -367,6 +367,12 @@ String _chapterTitle(List<EpubBlock> blocks, int number) {
     }
   }
   return 'Chapter $number';
+}
+
+Iterable<XmlElement> _findElements(XmlNode node, String localName) {
+  return node.descendants
+      .whereType<XmlElement>()
+      .where((element) => element.name.local == localName);
 }
 
 String _normalizeWhitespace(String text) {

@@ -9,6 +9,7 @@ import 'package:file_explorer/features/explorer/presentation/controllers/explore
 import 'package:file_explorer/features/explorer/presentation/widgets/batch_rename_dialog.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/entry_actions_button.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/shortcut_actions.dart';
+import 'package:file_explorer/features/media/domain/video_merge.dart';
 import 'package:file_explorer/features/search/presentation/controllers/file_search_controller.dart';
 import 'package:file_explorer/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
@@ -33,6 +34,8 @@ class SelectionBottomBar extends ConsumerWidget {
     final selectedCount = selectedPaths.length;
     final displayName =
         selectedCount == 1 ? selectedPaths.first : '$selectedCount items';
+    final canMergeVideos =
+        selectedCount >= 2 && selectedPaths.every(isVideoPath);
 
     return Material(
       color: Colors.transparent,
@@ -113,6 +116,20 @@ class SelectionBottomBar extends ConsumerWidget {
                   }
                 },
               ),
+              if (canMergeVideos)
+                _ActionButton(
+                  tooltip: 'Merge videos',
+                  icon: Icons.merge_type_rounded,
+                  onTap: () async {
+                    final queued = await context.push<bool>(
+                      AppRoutes.videoMerge,
+                      extra: selectedPaths,
+                    );
+                    if (queued != true || !context.mounted) return;
+                    onExitSelection();
+                    context.go(AppRoutes.transfers);
+                  },
+                ),
               _ActionButton(
                 tooltip: 'More',
                 icon: Icons.more_horiz_rounded,

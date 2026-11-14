@@ -8,6 +8,7 @@ import 'package:file_explorer/features/explorer/presentation/entry_sorting.dart'
 import 'package:file_explorer/features/explorer/presentation/explorer_ordered_entries.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/explorer_drag_and_drop.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/file_entry_visuals.dart';
+import 'package:file_explorer/features/explorer/presentation/widgets/new_file_dialog.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/selection_range_menu.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/shortcut_actions.dart';
 import 'package:file_explorer/features/favorites/presentation/controllers/favorites_controller.dart';
@@ -1522,16 +1523,13 @@ Future<void> _showCreateFileDialog(
   WidgetRef ref,
   String defaultName,
   String content,
-  VoidCallback onCreated,
-) async {
-  final name = await showDialog<String>(
+  VoidCallback onCreated, {
+  bool showTypePresets = false,
+}) async {
+  final name = await showNewFileDialog(
     context: context,
-    builder: (context) {
-      return _CreateFileDialog(
-        defaultName: defaultName,
-        title: 'New file',
-      );
-    },
+    defaultName: defaultName,
+    showTypePresets: showTypePresets,
   );
 
   if (name == null || name.trim().isEmpty) return;
@@ -1554,67 +1552,11 @@ Future<void> _showCreateFileDialog(
   }
 }
 
-class _CreateFileDialog extends StatefulWidget {
-  const _CreateFileDialog({
-    required this.defaultName,
-    required this.title,
-  });
-
-  final String defaultName;
-  final String title;
-
-  @override
-  State<_CreateFileDialog> createState() => _CreateFileDialogState();
-}
-
-class _CreateFileDialogState extends State<_CreateFileDialog> {
-  late TextEditingController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = TextEditingController(text: widget.defaultName);
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text(widget.title),
-      content: TextField(
-        controller: _controller,
-        autofocus: true,
-        decoration: const InputDecoration(
-          labelText: 'File name',
-          hintText: 'Enter file name',
-        ),
-        textInputAction: TextInputAction.done,
-        onSubmitted: (value) => Navigator.of(context).pop(value),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('Cancel'),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop(_controller.text),
-          child: const Text('Create'),
-        ),
-      ],
-    );
-  }
-}
-
 void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
-    builder: (sheetContext) {
+    builder: (_) {
       return SafeArea(
         child: ListView(
           shrinkWrap: true,
@@ -1631,15 +1573,28 @@ void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
               ),
             ),
             ListTile(
-              leading: const _FileTypeBadge(
-                extension: 'TXT',
-                color: FileEntryColors.text,
-              ),
-              title: const Text('Text file'),
+              leading: const FileTypeArtwork(name: 'untitled', size: 32),
+              title: const Text('Blank file'),
+              subtitle: const Text('Any text type — .tsx, .ts, .js, .py'),
               onTap: () {
                 Navigator.of(context).pop();
                 _showCreateFileDialog(
-                  sheetContext,
+                  context,
+                  ref,
+                  'untitled',
+                  '',
+                  () => ref.read(explorerControllerProvider.notifier).refresh(),
+                  showTypePresets: true,
+                );
+              },
+            ),
+            ListTile(
+              leading: const FileTypeArtwork(name: 'untitled.txt', size: 32),
+              title: const Text('Text file (.txt)'),
+              onTap: () {
+                Navigator.of(context).pop();
+                _showCreateFileDialog(
+                  context,
                   ref,
                   'untitled.txt',
                   '',
@@ -1648,15 +1603,12 @@ void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
               },
             ),
             ListTile(
-              leading: const _FileTypeBadge(
-                extension: 'DOC',
-                color: FileEntryColors.document,
-              ),
-              title: const Text('Word document'),
+              leading: const FileTypeArtwork(name: 'untitled.docx', size: 32),
+              title: const Text('Word document (.docx)'),
               onTap: () {
                 Navigator.of(context).pop();
                 _showCreateFileDialog(
-                  sheetContext,
+                  context,
                   ref,
                   'untitled.docx',
                   'Document created with ES File Explorer',
@@ -1665,15 +1617,12 @@ void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
               },
             ),
             ListTile(
-              leading: const _FileTypeBadge(
-                extension: 'XLS',
-                color: FileEntryColors.spreadsheet,
-              ),
-              title: const Text('Excel spreadsheet'),
+              leading: const FileTypeArtwork(name: 'untitled.xlsx', size: 32),
+              title: const Text('Excel spreadsheet (.xlsx)'),
               onTap: () {
                 Navigator.of(context).pop();
                 _showCreateFileDialog(
-                  sheetContext,
+                  context,
                   ref,
                   'untitled.xlsx',
                   'Spreadsheet created with ES File Explorer',
@@ -1682,15 +1631,12 @@ void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
               },
             ),
             ListTile(
-              leading: const _FileTypeBadge(
-                extension: 'PPT',
-                color: FileEntryColors.presentation,
-              ),
-              title: const Text('PowerPoint presentation'),
+              leading: const FileTypeArtwork(name: 'untitled.pptx', size: 32),
+              title: const Text('PowerPoint presentation (.pptx)'),
               onTap: () {
                 Navigator.of(context).pop();
                 _showCreateFileDialog(
-                  sheetContext,
+                  context,
                   ref,
                   'untitled.pptx',
                   'Presentation created with ES File Explorer',
@@ -1703,38 +1649,4 @@ void _showNewFileMenuSheet(BuildContext context, WidgetRef ref) {
       );
     },
   );
-}
-
-class _FileTypeBadge extends StatelessWidget {
-  const _FileTypeBadge({
-    required this.extension,
-    required this.color,
-  });
-
-  static const double _size = 24;
-
-  final String extension;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: _size,
-      height: _size,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: Center(
-        child: Text(
-          extension,
-          style: const TextStyle(
-            color: Colors.white,
-            fontSize: _size * 0.35,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-      ),
-    );
-  }
 }

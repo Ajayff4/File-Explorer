@@ -130,6 +130,35 @@ void main() {
     expect(executor.policies, [ConflictPolicy.ask, ConflictPolicy.overwrite]);
   });
 
+  test('starts a video merge with its output path', () async {
+    final executor = _HoldingTransferExecutor();
+    final controller = TransferController(executor);
+
+    final task = controller.queueOperation(
+      operation: TransferOperation.mergeVideos,
+      sourcePaths: const [
+        '/storage/emulated/0/a.mp4',
+        '/storage/emulated/0/b.mp4',
+      ],
+      displayName: 'merged.mp4',
+      destinationPath: '/storage/emulated/0/merged.mp4',
+      totalBytes: 200,
+    );
+    await _pumpEventQueue();
+
+    expect(
+      controller.state.tasks.single.status,
+      TransferTaskStatus.running,
+    );
+    expect(
+        controller.state.tasks.single.operation, TransferOperation.mergeVideos);
+    expect(
+      controller.state.tasks.single.destinationPath,
+      '/storage/emulated/0/merged.mp4',
+    );
+    expect(executor.startedTaskIds, [task.id]);
+  });
+
   test('loads persisted transfer history', () async {
     final store = InMemoryTransferTaskStore();
     final task = _storedTask(status: TransferTaskStatus.completed);

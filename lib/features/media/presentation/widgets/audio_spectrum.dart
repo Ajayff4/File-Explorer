@@ -136,8 +136,7 @@ class _SpectrumPainter extends CustomPainter {
 
     for (var i = 0; i < count; i++) {
       final level = levels[i].clamp(0.0, 1.0);
-      final barHeight =
-          (4 + level * (size.height - 4)).clamp(4.0, size.height);
+      final barHeight = (4 + level * (size.height - 4)).clamp(4.0, size.height);
       final left = i * (barWidth + gap);
       final rect = RRect.fromRectAndRadius(
         Rect.fromLTWH(left, size.height - barHeight, barWidth, barHeight),

@@ -15,7 +15,8 @@ Future<EncryptOptions?> showEncryptDialog(
 }) {
   return showDialog<EncryptOptions>(
     context: context,
-    builder: (context) => _EncryptDialog(itemCount: itemCount, displayName: displayName),
+    builder: (context) =>
+        _EncryptDialog(itemCount: itemCount, displayName: displayName),
   );
 }
 

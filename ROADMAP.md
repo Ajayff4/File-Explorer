@@ -35,7 +35,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Explorer | Current-folder favorite toggle. |
 | ✅ | Explorer | Multi-select, select-all, clear-selection, and batch copy/move/delete. |
 | ✅ | Explorer | Batch rename from multi-select: find/replace, prefix, suffix, numbering (start/step/padding), preserve extension, live preview and errors (2026-11-02). |
-| ✅ | Explorer | New folder and new file creation with validation dialogs. |
+| ✅ | Explorer | New folder and new file creation with validation dialogs; blank-file flow accepts any extension with text-type presets (2026-11-14, on-device untested). |
 | ✅ | Explorer | File type browsing from Home shortcuts with filtered folder counts. |
 | ✅ | Explorer | Properties sheet with multi-select support: path, contents (files/folders), total size (async for folders), bytes, type, MIME type, modified. |
 | ✅ | Explorer | File checksums (MD5, SHA-1, SHA-256, SHA-512) from the actions sheet and properties panel, streamed in chunks, with copy (2026-11-02). |
@@ -118,6 +118,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Players | Video player mute/unmute button. |
 | ✅ | Players | Video player keeps screen awake during playback via native wakelock channel. |
 | ✅ | Players | In-app audio player with seek, speed, volume, mute, loop, shuffle, previous/next, and details; live spectrum graph (native FFT, beat-synced fallback) + static "Audio Player" title (2026-09-05). |
+| ✅ | Media | Video merger from multi-select: reorder clips, lossless `MediaMuxer` concatenation, FFmpeg re-encode fallback in `universal`, queued through Transfers with progress/cancel (2026-11-14, on-device untested). |
 | ✅ | Explorer | Compact four-column grid tiles with purple folder icons. |
 | ✅ | Explorer | Long-press opens item actions with Select, Share, Open with, transfer actions, and Properties. |
 | ✅ | Explorer | Range selection: select-to-item, select first/last, and shift-click extension across list and grid (2026-11-09, on-device untested). |
@@ -131,6 +132,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | UI polish | CRED-style deep premium accent palette: richer saturated seed colors (`7C3AED` purple, `059669` green, `DB2777` pink, `DC2626` red, `2563EB` royal blue). |
 | ✅ | UI polish | Sixth accent **Mint** (`00B887`) added to the picker (2026-08-22). |
 | ✅ | UI polish | Glassmorphism design system (`lib/app/theme/glass.dart`): `GlassCard` frosted panels, blur-free `GlassTile` rows/grids, `GlassBlur` chrome, accent-derived ambient backdrop, gradient edge-light rims, specular streaks, smoky fills, glowing icon chips, gradient glow CTAs, glowing nav pill — neumorphism fully removed (2026-09-05). |
+| ✅ | UI polish | Rich file-type artwork (Tabler glyphs + brand colors) for documents, spreadsheets, presentations, code/languages, archives, media, apps, fonts, and disk images; real thumbnails preserved, folders keep folder icons (2026-11-14, on-device untested). |
 | ✅ | UI polish | Rounded bottom sheets with drag handle, filled rounded inputs with primary focus border, glass switches, rounded checkboxes, segmented buttons with primary selection. |
 | ✅ | UI polish | Home header is a pinned `SliverAppBar` (denser, always visible). |
 | ✅ | UI polish | Kind-specific folder icon (`KindFolderIcon`): gradient body + darker tab + glow; audio, documents, and archives media folder tiles use it in list and grid views (2026-08-22). |
@@ -146,7 +148,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Downloader | Browse/open-folder open a dedicated pushed view (`/downloader/browse`) so back returns to the downloader, not Explorer. |
 | ✅ | Downloader | Browse view and change-folder picker render as grids (thumbnails/icons, 4–8 responsive columns) via shared `DownloadEntryGrid`. |
 | ✅ | Downloader | Quality presets (Auto / 480p / 720p / 1080p / Max) persisted on the task row (drift schema v9) and honored in Python's format selection. |
-| ✅ | Downloader | Static **pure-LGPL** FFmpeg bundled in the app assets and used for video+audio merging (`-c copy`); the LGPL-2.1 license text and build provenance ship alongside the asset, replacing a previous GPLv3 binary (2026-08-19). |
+| ✅ | Downloader | Static **pure-LGPL** FFmpeg ships as `jniLibs/.../libffmpeg.so` and runs from `nativeLibraryDir` (Android 10+ W^X); used for video+audio merging (`-c copy`) and the video-merger re-encode fallback, with LGPL-2.1 text + provenance alongside (2026-11-14; APK packaging verified, on-device execution untested). |
 | ✅ | Downloader | **Threads video downloads** via a vendored yt-dlp extractor plugin that bypasses the login wall; auto re-registered after each in-app yt-dlp update (verified: resolves `threads.com` share + `@user/post` links). |
 | ✅ | Downloader | **Cookies import** — a Netscape `cookies.txt` can be imported in the Download settings card, is stored app-private, and is passed to yt-dlp as `cookiefile`; unblocks login-walled sites such as Instagram (2026-08-30). |
 | ⚠️ | Downloader | Site support limited to what `yt-dlp` (plus the vendored Threads plugin) can resolve; login-gated sites now work with imported cookies, but DRM does not. Sites that need request impersonation (`curl_cffi`, not bundled) still fail anonymously. See `docs/DOWNLOADER.md` → Limitations. |
@@ -178,6 +180,8 @@ flutter test
 flutter build apk --debug
 # passed after native media_store channel changes
 ```
+
+Update 2026-11-14: **Video merger + rich file-type artwork** — Explorer multi-select now exposes **Merge videos** for two or more videos: reorder clips, choose the output folder/name, and queue through the Transfer Station. Compatible clips are concatenated by native `MediaExtractor`/`MediaMuxer` track-copy in both flavors; `universal` falls back to the LGPL FFmpeg bundled with its downloader (MPEG-4/AAC) for mismatched clips, while `standard` (no downloader/FFmpeg) reports the incompatibility. Progress, cancellation, persisted history, and a post-merge MediaStore rescan are wired. File rows/tiles now use Tabler file-type artwork with brand colors (documents, spreadsheets, code, archives, media, apps, fonts, disk images), keeping real thumbnails and folder icons. Explorer's New file sheet gained a blank-file flow with any extension plus text-type presets. FFmpeg moved from assets to `jniLibs/.../libffmpeg.so` and now executes from `nativeLibraryDir` (Android 10+ W^X), with `useLegacyPackaging` for the universal flavor and `set_ffmpeg_path` feeding the downloader. A list-tile regression (folders rendered as unknown files) was fixed with a widget test. `flutter analyze`: clean except the pre-existing info lint; `flutter test`: 279 pass + 2 skipped + 1 pre-existing unrelated failure (`nearby_share_screen_test`); both debug APKs build, standard has zero `libffmpeg`/Chaquopy traces, universal ships arm64 + x86_64 `libffmpeg.so` with `extractNativeLibs=true`. **No Android device was connected**, so the merge UI, lossless muxer, cancellation, presets, artwork, and FFmpeg execution from `nativeLibraryDir` (downloader + merge fallback) still need a device pass; the FFmpeg re-encode fallback itself was previously emulator-verified (2026-11-10).
 
 Update 2026-11-09: **Explorer power tools + document viewers** — range selection (select-to, first/last, shift-click), drag-and-drop copy/move through the transfer queue, pinned home-screen shortcuts (native `ShortcutManager` channel), and a persisted start folder ("set folder as home"). Archives gained extract-only 7z support via `koni_archive` (RAR intentionally skipped for licensing), and the built-in viewer now opens PDFs (native `PdfRenderer`, paginated + pinch-zoom) and EPUBs (in-app container/OPF/spine parser with chapter navigation). `flutter analyze`: clean except the pre-existing info lint; `dart format` clean; documents tests 8/8 pass; the last full suite before these two viewer slices was 248 pass + 2 skipped + 1 pre-existing unrelated failure (`nearby_share_screen_test`). No Android device was connected, so shortcut pinning, PDF rendering, EPUB reading, drag-and-drop, and 7z extraction still need on-device verification; the full suite was not re-run after the final EPUB slice.
 
@@ -406,8 +410,8 @@ complete, tested flows — no placeholder actions.
 | ☐ | RAR extraction | Skipped by decision — no permissively licensed decoder bundled; RAR creation remains out of scope. |
 | ✅ | PDF viewer | Native Android `PdfRenderer`, paginated with pinch-zoom, read-only (2026-11-09; Kotlin compiles and channel tests pass, on-device rendering untested). |
 | ✅ | EPUB viewer | In-app container/OPF/spine parser and chapter reader, read-only (2026-11-09; parser tests pass, untested on device). |
-| ☐ | Video merger | Concatenate selected clips in user order. Use native track-copy muxing for compatible files in both flavors; keep FFmpeg re-encode fallback to builds that bundle the binary. |
-| ☐ | Rich file-type icons | Replace extension-letter badges with recognizable file/type artwork for documents, spreadsheets, code, archives, media, and apps; keep real thumbnails where available. |
+| ✅ | Video merger | Concatenate selected clips in user order through a reorderable screen and the Transfer Station. Native track-copy muxing runs in both flavors; `universal` adds an FFmpeg MPEG-4/AAC re-encode fallback for incompatible clips using the FFmpeg it already bundles for the downloader (2026-11-14; controller/executor/domain/widget tests pass, untested on device). |
+| ✅ | Rich file-type icons | Extension-letter badges replaced with Tabler file-type artwork and brand colors for documents, spreadsheets, code, archives, media, apps, fonts, and disk images; real thumbnails still preferred (2026-11-14; unit/widget tests pass, untested on device). |
 | ☐ | SQLite/hex viewer | Read-only; lowest priority inside P1. |
 | ☐ | General HTTP downloader | Non-yt-dlp downloads reusing the existing queue/transfer plumbing. |
 

@@ -232,27 +232,22 @@ private fun initChaquopy(activity: MainActivity) {
     if (!Python.isStarted()) {
         Python.start(AndroidPlatform(activity))
     }
-    extractFfmpeg(activity)
+    // Android 10+ blocks exec() of files in the writable app home, so the
+    // binary ships as a native library and is executed from nativeLibraryDir.
+    val ffmpeg = ffmpegBinary(activity)
+    if (ffmpeg != null) {
+        try {
+            downloaderModule().callAttr("set_ffmpeg_path", ffmpeg.absolutePath)
+        } catch (_: Exception) {
+            // Downloader still works without ffmpeg (progressive formats only).
+        }
+    }
 }
 
-/// Copies the bundled static ffmpeg binary from assets into app-private
-/// storage (where it is executable) so yt-dlp can merge separate
-/// video+audio streams for 720p/1080p downloads. No-op if already there.
-private fun extractFfmpeg(activity: MainActivity) {
-    try {
-        val target = File(activity.filesDir, "ffmpeg")
-        if (target.isFile && target.length() > 0) {
-            return
-        }
-        activity.assets.open("ffmpeg/ffmpeg").use { input ->
-            target.outputStream().use { output ->
-                input.copyTo(output)
-            }
-        }
-        target.setExecutable(true, false)
-    } catch (_: Exception) {
-        // Downloader still works without ffmpeg (progressive formats only).
-    }
+private fun ffmpegBinary(activity: MainActivity): File? {
+    val libraryDir = activity.applicationInfo.nativeLibraryDir ?: return null
+    val target = File(libraryDir, "libffmpeg.so")
+    return target.takeIf { it.isFile && it.canExecute() }
 }
 
 /// The imported Netscape cookies file, kept in app-private storage.

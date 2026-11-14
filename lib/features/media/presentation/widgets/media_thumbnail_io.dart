@@ -60,7 +60,8 @@ class _ImageThumbnailState extends State<_ImageThumbnail> {
   @override
   void didUpdateWidget(covariant _ImageThumbnail oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.path != widget.path || oldWidget.maxWidth != widget.maxWidth) {
+    if (oldWidget.path != widget.path ||
+        oldWidget.maxWidth != widget.maxWidth) {
       _bytes = null;
       _settled = false;
       _load();

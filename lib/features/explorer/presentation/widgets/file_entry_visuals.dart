@@ -6,54 +6,555 @@ import 'package:file_explorer/shared/formatters/number_format.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_tabler_icons/flutter_tabler_icons.dart';
 
 class FileEntryColors {
   const FileEntryColors._();
 
   static const pdf = Color(0xFFE53935);
+  static const word = Color(0xFF2B579A);
+  static const excel = Color(0xFF217346);
+  static const powerpoint = Color(0xFFD24726);
+  static const epub = Color(0xFF5E35B1);
+  static const javascript = Color(0xFFF7DF1E);
+  static const typescript = Color(0xFF3178C6);
+  static const python = Color(0xFF3776AB);
+  static const html = Color(0xFFE34F26);
+  static const css = Color(0xFF1572B6);
+  static const java = Color(0xFFB85C1E);
+  static const kotlin = Color(0xFF7F52FF);
+  static const cpp = Color(0xFF00599C);
+  static const csharp = Color(0xFF239120);
+  static const go = Color(0xFF00ADD8);
+  static const rust = Color(0xFFB7410E);
+  static const swift = Color(0xFFF05138);
+  static const php = Color(0xFF777BB4);
+  static const ruby = Color(0xFFCC342D);
+  static const lua = Color(0xFF2C2D72);
+  static const rLang = Color(0xFF276DC3);
+  static const shell = Color(0xFF2E7D32);
+  static const sql = Color(0xFF336791);
+  static const dart = Color(0xFF0175C2);
+  static const markdown = Color(0xFF527DA3);
+  static const font = Color(0xFF8E24AA);
+  static const design = Color(0xFFD81B60);
+  static const disk = Color(0xFF78909C);
   static const document = Color(0xFF1E88E5);
   static const spreadsheet = Color(0xFF43A047);
   static const presentation = Color(0xFFE53935);
   static const text = Color(0xFF78909C);
   static const data = Color(0xFFFFB300);
+  static const xml = Color(0xFFF1662A);
   static const code = Color(0xFF7E57C2);
   static const archive = Color(0xFF8D6E63);
   static const app = Color(0xFF66BB6A);
   static const image = Color(0xFFEC407A);
   static const video = Color(0xFFAB47BC);
   static const audio = Color(0xFF26A69A);
+  static const executable = Color(0xFF607D8B);
   static const encrypted = Color(0xFF546E7A);
+  static const haskell = Color(0xFF5E5086);
+  static const powershell = Color(0xFF012456);
+  static const debian = Color(0xFFA80030);
+  static const redhat = Color(0xFFEE0000);
 }
 
-class FileTypeBadge extends StatelessWidget {
-  const FileTypeBadge({
-    required this.extension,
+class FileTypeArtworkData {
+  const FileTypeArtworkData({
     required this.color,
+    required this.icon,
+  });
+
+  final Color color;
+  final IconData icon;
+}
+
+FileTypeArtworkData fileTypeArtworkForName(
+  String name, {
+  FileSystemEntryType type = FileSystemEntryType.other,
+}) {
+  final extension = _extensionFor(name);
+  return switch (extension) {
+    'pdf' => FileTypeArtworkData(
+        color: FileEntryColors.pdf,
+        icon: TablerIcons.file_type_pdf,
+      ),
+    'doc' => FileTypeArtworkData(
+        color: FileEntryColors.word,
+        icon: TablerIcons.file_type_doc,
+      ),
+    'docx' || 'odt' || 'rtf' || 'pages' => FileTypeArtworkData(
+        color: FileEntryColors.word,
+        icon: TablerIcons.file_type_docx,
+      ),
+    'xls' || 'xlsx' || 'ods' || 'numbers' => FileTypeArtworkData(
+        color: FileEntryColors.excel,
+        icon: TablerIcons.file_type_xls,
+      ),
+    'csv' => FileTypeArtworkData(
+        color: FileEntryColors.excel,
+        icon: TablerIcons.file_type_csv,
+      ),
+    'ppt' || 'pptx' || 'odp' || 'key' => FileTypeArtworkData(
+        color: FileEntryColors.powerpoint,
+        icon: TablerIcons.file_type_ppt,
+      ),
+    'txt' || 'log' || 'text' => FileTypeArtworkData(
+        color: FileEntryColors.text,
+        icon: TablerIcons.file_type_txt,
+      ),
+    'md' || 'markdown' || 'mdx' => FileTypeArtworkData(
+        color: FileEntryColors.markdown,
+        icon: TablerIcons.markdown,
+      ),
+    'epub' || 'mobi' || 'azw3' => FileTypeArtworkData(
+        color: FileEntryColors.epub,
+        icon: TablerIcons.book_2,
+      ),
+    'json' || 'jsonc' || 'json5' => FileTypeArtworkData(
+        color: FileEntryColors.data,
+        icon: TablerIcons.json,
+      ),
+    'xml' || 'xsl' || 'xslt' || 'xaml' => FileTypeArtworkData(
+        color: FileEntryColors.xml,
+        icon: TablerIcons.file_type_xml,
+      ),
+    'yaml' ||
+    'yml' ||
+    'toml' ||
+    'ini' ||
+    'cfg' ||
+    'conf' =>
+      FileTypeArtworkData(
+        color: FileEntryColors.text,
+        icon: TablerIcons.braces,
+      ),
+    'html' || 'htm' => FileTypeArtworkData(
+        color: FileEntryColors.html,
+        icon: TablerIcons.file_type_html,
+      ),
+    'css' || 'scss' || 'sass' || 'less' => FileTypeArtworkData(
+        color: FileEntryColors.css,
+        icon: TablerIcons.file_type_css,
+      ),
+    'js' || 'mjs' || 'cjs' => FileTypeArtworkData(
+        color: FileEntryColors.javascript,
+        icon: TablerIcons.file_type_js,
+      ),
+    'jsx' => FileTypeArtworkData(
+        color: FileEntryColors.javascript,
+        icon: TablerIcons.file_type_jsx,
+      ),
+    'ts' || 'mts' || 'cts' => FileTypeArtworkData(
+        color: FileEntryColors.typescript,
+        icon: TablerIcons.file_type_ts,
+      ),
+    'tsx' => FileTypeArtworkData(
+        color: FileEntryColors.typescript,
+        icon: TablerIcons.file_type_tsx,
+      ),
+    'vue' => FileTypeArtworkData(
+        color: const Color(0xFF41B883),
+        icon: TablerIcons.file_type_vue,
+      ),
+    'dart' => FileTypeArtworkData(
+        color: FileEntryColors.dart,
+        icon: TablerIcons.brand_flutter,
+      ),
+    'py' || 'pyw' || 'pyi' => FileTypeArtworkData(
+        color: FileEntryColors.python,
+        icon: TablerIcons.brand_python,
+      ),
+    'java' => FileTypeArtworkData(
+        color: FileEntryColors.java,
+        icon: TablerIcons.coffee,
+      ),
+    'kt' || 'kts' => FileTypeArtworkData(
+        color: FileEntryColors.kotlin,
+        icon: TablerIcons.brand_kotlin,
+      ),
+    'c' || 'h' => FileTypeArtworkData(
+        color: FileEntryColors.cpp,
+        icon: TablerIcons.letter_c,
+      ),
+    'cpp' || 'cc' || 'cxx' || 'hpp' || 'hh' => FileTypeArtworkData(
+        color: FileEntryColors.cpp,
+        icon: TablerIcons.brand_cpp,
+      ),
+    'cs' => FileTypeArtworkData(
+        color: FileEntryColors.csharp,
+        icon: TablerIcons.hash,
+      ),
+    'go' => FileTypeArtworkData(
+        color: FileEntryColors.go,
+        icon: TablerIcons.brand_golang,
+      ),
+    'rs' => FileTypeArtworkData(
+        color: FileEntryColors.rust,
+        icon: TablerIcons.brand_rust,
+      ),
+    'swift' => FileTypeArtworkData(
+        color: FileEntryColors.swift,
+        icon: TablerIcons.brand_swift,
+      ),
+    'php' || 'phtml' => FileTypeArtworkData(
+        color: FileEntryColors.php,
+        icon: TablerIcons.file_type_php,
+      ),
+    'rb' || 'rake' => FileTypeArtworkData(
+        color: FileEntryColors.ruby,
+        icon: TablerIcons.diamond,
+      ),
+    'lua' => FileTypeArtworkData(
+        color: FileEntryColors.lua,
+        icon: TablerIcons.moon,
+      ),
+    'r' || 'rmd' => FileTypeArtworkData(
+        color: FileEntryColors.rLang,
+        icon: TablerIcons.letter_r,
+      ),
+    'hs' => FileTypeArtworkData(
+        color: FileEntryColors.haskell,
+        icon: TablerIcons.lambda,
+      ),
+    'sh' || 'bash' || 'zsh' || 'fish' => FileTypeArtworkData(
+        color: FileEntryColors.shell,
+        icon: TablerIcons.terminal,
+      ),
+    'ps1' || 'psm1' => FileTypeArtworkData(
+        color: FileEntryColors.powershell,
+        icon: TablerIcons.brand_powershell,
+      ),
+    'sql' => FileTypeArtworkData(
+        color: FileEntryColors.sql,
+        icon: TablerIcons.file_type_sql,
+      ),
+    'db' || 'sqlite' || 'sqlite3' => FileTypeArtworkData(
+        color: FileEntryColors.sql,
+        icon: TablerIcons.database,
+      ),
+    'zip' => FileTypeArtworkData(
+        color: FileEntryColors.archive,
+        icon: TablerIcons.file_type_zip,
+      ),
+    'tar' ||
+    'tgz' ||
+    'tbz2' ||
+    'txz' ||
+    'gz' ||
+    'bz2' ||
+    'xz' ||
+    '7z' ||
+    'rar' ||
+    'zst' =>
+      FileTypeArtworkData(
+        color: FileEntryColors.archive,
+        icon: TablerIcons.file_zip,
+      ),
+    'apk' || 'apks' || 'xapk' || 'apkm' || 'aab' => FileTypeArtworkData(
+        color: FileEntryColors.app,
+        icon: TablerIcons.brand_android,
+      ),
+    'exe' || 'msi' => FileTypeArtworkData(
+        color: FileEntryColors.executable,
+        icon: TablerIcons.brand_windows,
+      ),
+    'deb' => FileTypeArtworkData(
+        color: FileEntryColors.debian,
+        icon: TablerIcons.brand_debian,
+      ),
+    'rpm' => FileTypeArtworkData(
+        color: FileEntryColors.redhat,
+        icon: TablerIcons.brand_redhat,
+      ),
+    'iso' || 'img' || 'dmg' => FileTypeArtworkData(
+        color: FileEntryColors.disk,
+        icon: TablerIcons.disc,
+      ),
+    'torrent' => FileTypeArtworkData(
+        color: FileEntryColors.document,
+        icon: TablerIcons.download,
+      ),
+    'ttf' || 'otf' || 'woff' || 'woff2' => FileTypeArtworkData(
+        color: FileEntryColors.font,
+        icon: TablerIcons.file_typography,
+      ),
+    'psd' => FileTypeArtworkData(
+        color: FileEntryColors.design,
+        icon: TablerIcons.brand_adobe_photoshop,
+      ),
+    'ai' || 'xd' => FileTypeArtworkData(
+        color: FileEntryColors.design,
+        icon: TablerIcons.brand_adobe,
+      ),
+    'fig' => FileTypeArtworkData(
+        color: FileEntryColors.design,
+        icon: TablerIcons.brand_figma,
+      ),
+    'sketch' => FileTypeArtworkData(
+        color: FileEntryColors.design,
+        icon: TablerIcons.brand_sketch,
+      ),
+    'ff4' => FileTypeArtworkData(
+        color: FileEntryColors.encrypted,
+        icon: TablerIcons.lock,
+      ),
+    'jpg' || 'jpeg' => FileTypeArtworkData(
+        color: FileEntryColors.image,
+        icon: TablerIcons.file_type_jpg,
+      ),
+    'png' => FileTypeArtworkData(
+        color: FileEntryColors.image,
+        icon: TablerIcons.file_type_png,
+      ),
+    'bmp' => FileTypeArtworkData(
+        color: FileEntryColors.image,
+        icon: TablerIcons.file_type_bmp,
+      ),
+    'svg' => FileTypeArtworkData(
+        color: FileEntryColors.image,
+        icon: TablerIcons.file_type_svg,
+      ),
+    'gif' ||
+    'webp' ||
+    'heic' ||
+    'heif' ||
+    'avif' ||
+    'tif' ||
+    'tiff' =>
+      FileTypeArtworkData(
+        color: FileEntryColors.image,
+        icon: TablerIcons.photo,
+      ),
+    'mp4' ||
+    'mkv' ||
+    'mov' ||
+    'webm' ||
+    'avi' ||
+    '3gp' ||
+    'm4v' =>
+      FileTypeArtworkData(
+        color: FileEntryColors.video,
+        icon: TablerIcons.movie,
+      ),
+    'mp3' ||
+    'flac' ||
+    'wav' ||
+    'm4a' ||
+    'ogg' ||
+    'aac' ||
+    'opus' ||
+    'wma' =>
+      FileTypeArtworkData(
+        color: FileEntryColors.audio,
+        icon: TablerIcons.music,
+      ),
+    _ => switch (type) {
+        FileSystemEntryType.image => FileTypeArtworkData(
+            color: FileEntryColors.image,
+            icon: TablerIcons.photo,
+          ),
+        FileSystemEntryType.video => FileTypeArtworkData(
+            color: FileEntryColors.video,
+            icon: TablerIcons.movie,
+          ),
+        FileSystemEntryType.audio => FileTypeArtworkData(
+            color: FileEntryColors.audio,
+            icon: TablerIcons.music,
+          ),
+        FileSystemEntryType.document => FileTypeArtworkData(
+            color: FileEntryColors.document,
+            icon: TablerIcons.file_description,
+          ),
+        FileSystemEntryType.archive => FileTypeArtworkData(
+            color: FileEntryColors.archive,
+            icon: TablerIcons.file_zip,
+          ),
+        FileSystemEntryType.app => FileTypeArtworkData(
+            color: FileEntryColors.app,
+            icon: TablerIcons.brand_android,
+          ),
+        _ => FileTypeArtworkData(
+            color: FileEntryColors.text,
+            icon: TablerIcons.file_unknown,
+          ),
+      },
+  };
+}
+
+class FileTypeArtwork extends StatelessWidget {
+  const FileTypeArtwork({
+    required this.name,
+    this.type = FileSystemEntryType.other,
     this.size = 40,
     super.key,
   });
 
-  final String extension;
-  final Color color;
+  final String name;
+  final FileSystemEntryType type;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Center(
-        child: Text(
-          extension.toUpperCase(),
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: size * 0.28,
-            fontWeight: FontWeight.bold,
-            letterSpacing: 0.5,
+    final artwork = fileTypeArtworkForName(name, type: type);
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final tint = artwork.color;
+    final radius = size * 0.24;
+    final innerRadius = BorderRadius.circular((radius - 1).clamp(0, size));
+    final glyphColor = isDark
+        ? Color.lerp(tint, Colors.white, 0.28)!
+        : Color.lerp(
+            tint,
+            Colors.black,
+            tint.computeLuminance() > 0.4 ? 0.35 : 0.15,
+          )!;
+    final glyphSize = size * (size < 26 ? 0.64 : 0.58);
+
+    return SizedBox.square(
+      dimension: size,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(radius),
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isDark
+                ? [
+                    Colors.white.withValues(alpha: 0.38),
+                    Colors.white.withValues(alpha: 0.12),
+                    Colors.white.withValues(alpha: 0.03),
+                    Colors.white.withValues(alpha: 0.18),
+                  ]
+                : [
+                    Colors.white,
+                    Colors.white.withValues(alpha: 0.6),
+                    tint.withValues(alpha: 0.18),
+                    Colors.white.withValues(alpha: 0.85),
+                  ],
+            stops: const [0.0, 0.3, 0.7, 1.0],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.14),
+              blurRadius: size * 0.18,
+              offset: Offset(0, size * 0.05),
+            ),
+            BoxShadow(
+              color: tint.withValues(alpha: isDark ? 0.2 : 0.18),
+              blurRadius: size * 0.28,
+              spreadRadius: -size * 0.04,
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: EdgeInsets.all(size * 0.018),
+          child: ClipRRect(
+            borderRadius: innerRadius,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: isDark
+                        ? const Color(0xFF0D0F18).withValues(alpha: 0.3)
+                        : Colors.white.withValues(alpha: 0.6),
+                  ),
+                ),
+                DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [
+                        tint.withValues(alpha: isDark ? 0.34 : 0.28),
+                        tint.withValues(alpha: isDark ? 0.16 : 0.13),
+                        tint.withValues(alpha: isDark ? 0.26 : 0.2),
+                      ],
+                      stops: const [0.0, 0.55, 1.0],
+                    ),
+                  ),
+                ),
+                Positioned(
+                  top: -size * 0.24,
+                  left: -size * 0.1,
+                  right: -size * 0.1,
+                  height: size * 0.74,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          Colors.white.withValues(alpha: isDark ? 0.18 : 0.5),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: const Alignment(-1.1, -1),
+                        end: const Alignment(0.2, 1),
+                        colors: [
+                          Colors.white.withValues(alpha: isDark ? 0.1 : 0.22),
+                          Colors.white.withValues(alpha: 0.02),
+                          Colors.white.withValues(alpha: 0),
+                          Colors.white.withValues(alpha: 0),
+                        ],
+                        stops: const [0.0, 0.22, 0.45, 1.0],
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Container(
+                    width: size * 0.82,
+                    height: size * 0.82,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        colors: [
+                          tint.withValues(alpha: isDark ? 0.28 : 0.2),
+                          tint.withValues(alpha: 0),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Center(
+                  child: Icon(
+                    artwork.icon,
+                    color: glyphColor,
+                    size: glyphSize,
+                    shadows: size < 26
+                        ? null
+                        : [
+                            Shadow(
+                              color: Colors.black.withValues(alpha: 0.2),
+                              blurRadius: size * 0.08,
+                              offset: Offset(0, size * 0.02),
+                            ),
+                          ],
+                  ),
+                ),
+                Positioned.fill(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      borderRadius: innerRadius,
+                      border: Border.all(
+                        color: isDark
+                            ? Colors.white.withValues(alpha: 0.1)
+                            : tint.withValues(alpha: 0.18),
+                        width: size * 0.012,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -137,62 +638,11 @@ Widget fileIconForEntry(BuildContext context, FileSystemEntry entry,
     );
   }
 
-  final extension = _extensionFor(entry.name);
-  final color = colorForFileSystemEntry(context, entry);
-
-  if (_shouldShowBadge(extension)) {
-    return FileTypeBadge(
-      extension: extension,
-      color: color,
-      size: size,
-    );
-  }
-
-  return Icon(
-    iconForFileSystemEntry(entry),
+  return FileTypeArtwork(
+    name: entry.name,
+    type: entry.type,
     size: size,
-    color: color,
   );
-}
-
-bool _shouldShowBadge(String extension) {
-  return const {
-    'pdf',
-    'doc',
-    'docx',
-    'odt',
-    'rtf',
-    'xls',
-    'xlsx',
-    'ods',
-    'csv',
-    'ppt',
-    'pptx',
-    'odp',
-    'txt',
-    'md',
-    'log',
-    'zip',
-    'tar',
-    'tgz',
-    'tbz2',
-    'txz',
-    'gz',
-    'bz2',
-    'xz',
-    'json',
-    'xml',
-    'yaml',
-    'yml',
-    'html',
-    'css',
-    'js',
-    'ts',
-    'dart',
-    'kt',
-    'java',
-    'py',
-  }.contains(extension);
 }
 
 IconData iconForFileSystemEntryType(FileSystemEntryType type) {
@@ -212,85 +662,14 @@ IconData iconForFileSystemEntry(FileSystemEntry entry) {
   if (entry.isFolder) {
     return Icons.folder_rounded;
   }
-
-  final extension = _extensionFor(entry.name);
-  return switch (extension) {
-    'pdf' => Icons.picture_as_pdf_rounded,
-    'doc' || 'docx' || 'odt' || 'rtf' => Icons.article_rounded,
-    'xls' || 'xlsx' || 'ods' || 'csv' => Icons.table_chart_rounded,
-    'ppt' || 'pptx' || 'odp' => Icons.slideshow_rounded,
-    'txt' || 'md' || 'log' => Icons.notes_rounded,
-    'json' || 'xml' || 'yaml' || 'yml' => Icons.data_object_rounded,
-    'html' ||
-    'css' ||
-    'js' ||
-    'ts' ||
-    'dart' ||
-    'kt' ||
-    'java' ||
-    'py' =>
-      Icons.code_rounded,
-    'zip' ||
-    'tar' ||
-    'tgz' ||
-    'tbz2' ||
-    'txz' ||
-    'gz' ||
-    'bz2' ||
-    'xz' =>
-      Icons.inventory_2_rounded,
-    'apk' || 'apks' || 'xapk' || 'apkm' || 'aab' => Icons.android_rounded,
-    'exe' || 'msi' || 'deb' || 'rpm' => Icons.apps_rounded,
-    'ff4' => Icons.lock_rounded,
-    _ => iconForFileSystemEntryType(entry.type),
-  };
+  return fileTypeArtworkForName(entry.name, type: entry.type).icon;
 }
 
 Color colorForFileSystemEntry(BuildContext context, FileSystemEntry entry) {
-  final colorScheme = Theme.of(context).colorScheme;
   if (entry.isFolder) {
-    return colorScheme.primary;
+    return Theme.of(context).colorScheme.primary;
   }
-
-  final extension = _extensionFor(entry.name);
-  return switch (extension) {
-    'pdf' => FileEntryColors.pdf,
-    'doc' || 'docx' || 'odt' || 'rtf' => FileEntryColors.document,
-    'xls' || 'xlsx' || 'ods' || 'csv' => FileEntryColors.spreadsheet,
-    'ppt' || 'pptx' || 'odp' => FileEntryColors.presentation,
-    'txt' || 'md' || 'log' => FileEntryColors.text,
-    'json' || 'xml' || 'yaml' || 'yml' => FileEntryColors.data,
-    'html' ||
-    'css' ||
-    'js' ||
-    'ts' ||
-    'dart' ||
-    'kt' ||
-    'java' ||
-    'py' =>
-      FileEntryColors.code,
-    'zip' ||
-    'tar' ||
-    'tgz' ||
-    'tbz2' ||
-    'txz' ||
-    'gz' ||
-    'bz2' ||
-    'xz' =>
-      FileEntryColors.archive,
-    'apk' || 'apks' || 'xapk' || 'apkm' || 'aab' => FileEntryColors.app,
-    'exe' || 'msi' || 'deb' || 'rpm' => colorScheme.primary,
-    'ff4' => FileEntryColors.encrypted,
-    _ => switch (entry.type) {
-        FileSystemEntryType.image => FileEntryColors.image,
-        FileSystemEntryType.video => FileEntryColors.video,
-        FileSystemEntryType.audio => FileEntryColors.audio,
-        FileSystemEntryType.document => FileEntryColors.document,
-        FileSystemEntryType.archive => FileEntryColors.archive,
-        FileSystemEntryType.app => FileEntryColors.app,
-        _ => colorScheme.onSurfaceVariant,
-      },
-  };
+  return fileTypeArtworkForName(entry.name, type: entry.type).color;
 }
 
 String detailForFileSystemEntry(FileSystemEntry entry) {
@@ -497,7 +876,6 @@ class FileEntryListTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final kindColor = colorForFileSystemEntry(context, entry);
     final showsThumbnail = entry.type == FileSystemEntryType.image ||
         entry.type == FileSystemEntryType.video ||
         entry.type == FileSystemEntryType.app;
@@ -548,10 +926,10 @@ class FileEntryListTile extends StatelessWidget {
                               ),
                             )
                           : Center(
-                              child: GlassIconChip(
-                                icon: iconForFileSystemEntry(entry),
-                                color: kindColor,
-                                size: 56,
+                              child: fileIconForEntry(
+                                context,
+                                entry,
+                                size: 52,
                               ),
                             ),
                 ),

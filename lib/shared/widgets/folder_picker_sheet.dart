@@ -46,7 +46,8 @@ class _FolderPickerSheetState extends State<FolderPickerSheet> {
       if (!mounted) return;
       setState(() {
         _folders = listing.entries.where((entry) => entry.isFolder).toList()
-          ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+          ..sort(
+              (a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
         _loading = false;
       });
     } catch (_) {

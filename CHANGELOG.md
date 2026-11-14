@@ -2,6 +2,66 @@
 
 Progress log for the Flutter application.
 
+## 2026-11-14
+
+### Added
+- **Video merger** (`features/media/`, `VideoMergerBridge.kt`): selecting two or
+  more videos in Explorer exposes **Merge videos**, which opens a reorderable
+  clip list with an output folder/name and queues the merge through the Transfer
+  Station. The native `MediaExtractor`/`MediaMuxer` path validates video and
+  audio formats and concatenates samples without re-encoding. When clips are
+  incompatible, the `universal` flavor falls back to the LGPL FFmpeg that ships
+  with its downloader bundle (MPEG-4/AAC, letterboxed to the first clip's
+  size); `standard` has no downloader/FFmpeg by design, so it keeps the
+  lossless path only and reports the incompatibility. Merges stream
+  progress, can be cancelled, persist in transfer history, and rescan the
+  output with MediaStore.
+- **Rich file-type artwork** (`file_entry_visuals.dart`,
+  `flutter_tabler_icons`): extension-letter badges are replaced with
+  recognizable file-type glyphs and brand colors for documents, spreadsheets,
+  presentations, code/languages, archives, media, apps, fonts, disk images, and
+  encrypted files. Real thumbnails still win for images, videos, and apps;
+  folders keep the folder icon in list, grid, search, archive, and action-sheet
+  surfaces.
+- **New-file presets** (`new_file_dialog.dart`): Explorer's **Blank file** flow
+  accepts any extension and offers quick `.txt`, `.md`, `.tsx`, `.ts`, `.js`,
+  `.jsx`, `.py`, `.json`, `.html`, `.css`, `.sql`, and `.sh` presets; the New
+  file sheet labels the explicit `.docx`/`.xlsx`/`.pptx` types.
+
+### Changed
+- **FFmpeg ships as a native library**: the static LGPL binary moved from
+  `src/universal/assets/ffmpeg/ffmpeg` to
+  `src/universal/jniLibs/arm64-v8a/libffmpeg.so`, with an x86_64 debug copy in
+  `src/universalDebug/jniLibs` for emulator testing. It is now executed from
+  `nativeLibraryDir`, because Android 10+ blocks `exec()` of files in the
+  writable app home. `useLegacyPackaging` is enabled for the universal flavor
+  so the binary is extracted at install; `downloader.py` receives the new path
+  through `set_ffmpeg_path`. `PROVENANCE.md` documents the new layout and the
+  `mpeg4`/`aac` encoder flags. The standard flavor still ships no FFmpeg.
+- `lib/` and the touched tests were reformatted with the Dart 3.12 formatter.
+- Added `flutter_tabler_icons ^1.43.0`.
+
+### Fixed
+- Explorer/list-view folder rows no longer render as unknown-file artwork after
+  the rich-icon migration; they use `fileIconForEntry` again, with a regression
+  widget test.
+
+### Verified
+- `flutter analyze`: clean except the pre-existing info-level doc-comment lint
+  in `lib/shared/config/storage_config.dart`.
+- `flutter test`: 279 pass, 2 skipped, 1 pre-existing unrelated failure
+  (`nearby_share_screen_test` asserts a stale "Nearby Share" title).
+- `flutter build apk --debug --flavor standard` and
+  `--flavor universal`: both succeed. Standard APK contains no `libffmpeg` /
+  Chaquopy traces; universal APK contains `lib/arm64-v8a/libffmpeg.so` and
+  `lib/x86_64/libffmpeg.so` and declares `extractNativeLibs=true`.
+- **Untested on device:** no Android device was connected this session. The
+  merge UI, lossless muxer, cancellation, new-file presets, rich-icon
+  rendering, and FFmpeg execution from `nativeLibraryDir` (downloader + merge
+  fallback) still need a device pass. The FFmpeg re-encode fallback itself was
+  previously verified on the x86_64 Android 14 emulator (2026-11-10, see
+  `PROVENANCE.md`).
+
 ## 2026-11-09 (WebDAV)
 
 ### Added

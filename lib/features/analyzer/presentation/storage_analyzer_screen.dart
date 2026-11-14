@@ -134,9 +134,8 @@ class _AnalysisView extends StatelessWidget {
     }
 
     final total = result.totalBytes;
-    final categories = result.categories
-        .where((c) => c.bytes > 0)
-        .toList(growable: false);
+    final categories =
+        result.categories.where((c) => c.bytes > 0).toList(growable: false);
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
@@ -527,7 +526,9 @@ class _FolderRow extends ConsumerWidget {
     return GlassTile(
       margin: const EdgeInsets.only(bottom: 8),
       onTap: () {
-        ref.read(explorerControllerProvider.notifier).openDirectory(folder.path);
+        ref
+            .read(explorerControllerProvider.notifier)
+            .openDirectory(folder.path);
         context.go(AppRoutes.explorer);
       },
       child: ListTile(

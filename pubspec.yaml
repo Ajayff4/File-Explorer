@@ -59,6 +59,7 @@ dependencies:
   ftpconnect: ^3.0.0
   dartssh2: ^3.3.1
   crypto: ^3.0.8
+  flutter_tabler_icons: ^1.43.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

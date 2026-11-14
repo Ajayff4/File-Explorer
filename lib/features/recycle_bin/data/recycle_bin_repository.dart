@@ -106,7 +106,8 @@ class RecycleBinRepository {
   }
 
   Future<void> deletePermanently(TrashItem item) async {
-    final type = await FileSystemEntity.type(item.trashPath, followLinks: false);
+    final type =
+        await FileSystemEntity.type(item.trashPath, followLinks: false);
     if (type == FileSystemEntityType.file) {
       await File(item.trashPath).delete();
     } else if (type == FileSystemEntityType.directory) {

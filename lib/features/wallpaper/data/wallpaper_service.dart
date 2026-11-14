@@ -27,8 +27,8 @@ class SavedWallpaper {
 ///
 /// Throws a [PlatformException] if the native call fails.
 Future<SavedWallpaper> saveCurrentWallpapers() async {
-  final result =
-      await _wallpaperChannel.invokeMethod<Map<dynamic, dynamic>>('saveWallpaper');
+  final result = await _wallpaperChannel
+      .invokeMethod<Map<dynamic, dynamic>>('saveWallpaper');
   if (result == null) {
     throw PlatformException(
       code: 'save_wallpaper_failed',

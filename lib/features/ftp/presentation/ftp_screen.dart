@@ -79,7 +79,9 @@ class FtpScreen extends ConsumerWidget {
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text(
-                      existing == null ? 'Connection added' : 'Connection saved',
+                      existing == null
+                          ? 'Connection added'
+                          : 'Connection saved',
                     ),
                   ),
                 );
@@ -140,9 +142,9 @@ class _ConnectionTile extends ConsumerWidget {
           ],
         ),
         onTap: () => context.push(
-              AppRoutes.ftpBrowse(connection.id),
-              extra: connection,
-            ),
+          AppRoutes.ftpBrowse(connection.id),
+          extra: connection,
+        ),
       ),
     );
   }

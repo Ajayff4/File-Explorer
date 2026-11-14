@@ -47,8 +47,7 @@ class WindowSession {
   Uint8List? thumbnail;
   String label;
 
-  String get currentLocation =>
-      router.routeInformationProvider.value.uri.path;
+  String get currentLocation => router.routeInformationProvider.value.uri.path;
 
   void dispose() {
     router.dispose();
@@ -194,8 +193,7 @@ class WindowManager extends Notifier<WindowManagerState> {
       switcherVisible: state.switcherVisible,
       // Explicit direction wins (e.g. cyclic swipe from last -> first is
       // still forward). Otherwise infer from index movement.
-      swapDirection:
-          direction ?? (index > state.activeIndex ? 1 : -1),
+      swapDirection: direction ?? (index > state.activeIndex ? 1 : -1),
     );
   }
 
@@ -337,16 +335,16 @@ class _WindowHostState extends ConsumerState<WindowHost>
             'just reopen it to continue with your restored history.',
           ),
           actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: const Text('Not now'),
-          ),
-          GlowButton(
-            label: 'Restore',
-            height: 46,
-            expanded: false,
-            onPressed: () => Navigator.of(context).pop(true),
-          ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Not now'),
+            ),
+            GlowButton(
+              label: 'Restore',
+              height: 46,
+              expanded: false,
+              onPressed: () => Navigator.of(context).pop(true),
+            ),
           ],
         ),
       );
@@ -401,82 +399,84 @@ class _WindowHostState extends ConsumerState<WindowHost>
               ref.read(windowManagerProvider.notifier).closeSwitcher();
             }
           },
-child: Stack(
-                children: [
-                  _SwipeEdgeFeedback(
-                    windowsCount: wm.windows.length,
-                    activeIndex: wm.activeIndex,
-                    child: RepaintBoundary(
-                      key: ref.read(windowManagerProvider.notifier).activeBoundaryKey,
-                      child: AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 280),
-                        reverseDuration: const Duration(milliseconds: 280),
-                        layoutBuilder: (currentChild, previousChildren) {
-                          return Stack(
-                            fit: StackFit.expand,
-                            clipBehavior: Clip.hardEdge,
-                            children: [
-                              ...previousChildren,
-                              if (currentChild != null) currentChild,
-                            ],
-                          );
-                        },
-                        transitionBuilder: (child, animation) {
-                          final curved = CurvedAnimation(
-                            parent: animation,
-                            curve: Curves.easeOutCubic,
-                            reverseCurve: Curves.easeOutCubic,
-                          );
-                          // No directional cue (first window, same-window
-                          // rebuild) -> simple fade.
-                          if (direction == 0) {
-                            return FadeTransition(
-                              opacity: curved,
-                              child: child,
-                            );
-                          }
-                          final isIncoming = child.key == activeIdKey;
-                          // Incoming runs 0->1: off-screen (direction side)
-                          // -> center. Outgoing runs 1->0, so its tween is
-                          // mirrored (center -> opposite side).
-                          final begin = isIncoming
-                              ? Offset(direction.toDouble(), 0)
-                              : Offset(-direction.toDouble(), 0);
-                          return FadeTransition(
-                            opacity: curved,
-                            child: SlideTransition(
-                              position: curved.drive(Tween(
-                                begin: begin,
-                                end: Offset.zero,
-                              )),
-                              child: child,
-                            ),
-                          );
-                        },
-                        child: KeyedSubtree(
-                          key: activeIdKey,
-                          child: UncontrolledProviderScope(
-                            container: active.scope,
-                            child: MaterialApp.router(
-                              title: 'File Explorer',
-                              debugShowCheckedModeBanner: false,
-                              theme: AppTheme.light(settings.themeAccent),
-                              darkTheme: AppTheme.dark(settings.themeAccent),
-                              themeMode: switch (settings.themeMode) {
-                                AppThemeMode.system => ThemeMode.system,
-                                AppThemeMode.light => ThemeMode.light,
-                                AppThemeMode.dark => ThemeMode.dark,
-                              },
-                              routerConfig: active.router,
-                            ),
-                          ),
+          child: Stack(
+            children: [
+              _SwipeEdgeFeedback(
+                windowsCount: wm.windows.length,
+                activeIndex: wm.activeIndex,
+                child: RepaintBoundary(
+                  key: ref
+                      .read(windowManagerProvider.notifier)
+                      .activeBoundaryKey,
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 280),
+                    reverseDuration: const Duration(milliseconds: 280),
+                    layoutBuilder: (currentChild, previousChildren) {
+                      return Stack(
+                        fit: StackFit.expand,
+                        clipBehavior: Clip.hardEdge,
+                        children: [
+                          ...previousChildren,
+                          if (currentChild != null) currentChild,
+                        ],
+                      );
+                    },
+                    transitionBuilder: (child, animation) {
+                      final curved = CurvedAnimation(
+                        parent: animation,
+                        curve: Curves.easeOutCubic,
+                        reverseCurve: Curves.easeOutCubic,
+                      );
+                      // No directional cue (first window, same-window
+                      // rebuild) -> simple fade.
+                      if (direction == 0) {
+                        return FadeTransition(
+                          opacity: curved,
+                          child: child,
+                        );
+                      }
+                      final isIncoming = child.key == activeIdKey;
+                      // Incoming runs 0->1: off-screen (direction side)
+                      // -> center. Outgoing runs 1->0, so its tween is
+                      // mirrored (center -> opposite side).
+                      final begin = isIncoming
+                          ? Offset(direction.toDouble(), 0)
+                          : Offset(-direction.toDouble(), 0);
+                      return FadeTransition(
+                        opacity: curved,
+                        child: SlideTransition(
+                          position: curved.drive(Tween(
+                            begin: begin,
+                            end: Offset.zero,
+                          )),
+                          child: child,
+                        ),
+                      );
+                    },
+                    child: KeyedSubtree(
+                      key: activeIdKey,
+                      child: UncontrolledProviderScope(
+                        container: active.scope,
+                        child: MaterialApp.router(
+                          title: 'File Explorer',
+                          debugShowCheckedModeBanner: false,
+                          theme: AppTheme.light(settings.themeAccent),
+                          darkTheme: AppTheme.dark(settings.themeAccent),
+                          themeMode: switch (settings.themeMode) {
+                            AppThemeMode.system => ThemeMode.system,
+                            AppThemeMode.light => ThemeMode.light,
+                            AppThemeMode.dark => ThemeMode.dark,
+                          },
+                          routerConfig: active.router,
                         ),
                       ),
                     ),
                   ),
-                  if (wm.switcherVisible) const WindowSwitcher(),
-                ],
+                ),
               ),
+              if (wm.switcherVisible) const WindowSwitcher(),
+            ],
+          ),
         ),
       ),
     );
@@ -500,8 +500,6 @@ IconData iconForLocation(String path) {
   if (path.startsWith(AppRoutes.ftp)) return Icons.dns_rounded;
   return Icons.home_rounded;
 }
-
-
 
 /// Thumbnail-based overlay for switching between windows. Rendered as a sibling
 /// of the captured window (outside the [RepaintBoundary]) so it is never part
@@ -572,12 +570,10 @@ class WindowSwitcher extends ConsumerWidget {
                                   child: InkWell(
                                     onTap: () {
                                       ref
-                                          .read(windowManagerProvider
-                                              .notifier)
+                                          .read(windowManagerProvider.notifier)
                                           .select(index);
                                       ref
-                                          .read(windowManagerProvider
-                                              .notifier)
+                                          .read(windowManagerProvider.notifier)
                                           .closeSwitcher();
                                     },
                                     child: ClipRRect(
@@ -589,8 +585,7 @@ class WindowSwitcher extends ConsumerWidget {
                                               color: scheme
                                                   .surfaceContainerHighest,
                                               child: Center(
-                                                  child:
-                                                      Icon(icon, size: 52)),
+                                                  child: Icon(icon, size: 52)),
                                             ),
                                     ),
                                   ),
@@ -619,8 +614,7 @@ class WindowSwitcher extends ConsumerWidget {
                                     shape: const CircleBorder(),
                                     child: InkWell(
                                       onTap: () => ref
-                                          .read(windowManagerProvider
-                                              .notifier)
+                                          .read(windowManagerProvider.notifier)
                                           .removeAt(index),
                                       child: const Padding(
                                         padding: EdgeInsets.all(4),
@@ -649,9 +643,7 @@ class WindowSwitcher extends ConsumerWidget {
                             extra: activeRouter
                                 .routerDelegate.currentConfiguration.extra,
                           );
-                      ref
-                          .read(windowManagerProvider.notifier)
-                          .closeSwitcher();
+                      ref.read(windowManagerProvider.notifier).closeSwitcher();
                     },
                   ),
                 ],
@@ -701,7 +693,7 @@ class _SwipeEdgeFeedback extends ConsumerWidget {
               .select(nextIndex, direction: 1);
         }
       },
-child: child,
+      child: child,
     );
   }
 }

@@ -4,6 +4,7 @@ import 'package:archive/archive_io.dart';
 import 'package:file_explorer/features/encryption/data/encryption_repository.dart';
 import 'package:file_explorer/features/encryption/data/encryption_service.dart';
 import 'package:file_explorer/features/recycle_bin/data/recycle_bin_repository.dart';
+import 'package:file_explorer/features/transfers/data/platform/video_merger_platform.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
 import 'package:file_explorer/features/transfers/domain/repositories/transfer_executor.dart';
 import 'package:file_explorer/shared/archive/archive_format.dart';
@@ -11,7 +12,11 @@ import 'package:koni_archive/io.dart' as koni;
 import 'package:path/path.dart' as p;
 
 class LocalTransferExecutor implements TransferExecutor {
-  const LocalTransferExecutor();
+  const LocalTransferExecutor({
+    VideoMergerPlatform videoMerger = const VideoMergerPlatform(),
+  }) : _videoMerger = videoMerger;
+
+  final VideoMergerPlatform _videoMerger;
 
   @override
   Future<void> execute(
@@ -34,6 +39,34 @@ class LocalTransferExecutor implements TransferExecutor {
           currentItemPath: path,
         ),
       );
+    }
+
+    if (task.operation == TransferOperation.mergeVideos) {
+      final destinationPath = _requireDestination(task);
+      try {
+        final result = await _videoMerger.merge(
+          taskId: task.id,
+          sourcePaths: sources,
+          outputPath: destinationPath,
+          onProgress: (progress) {
+            final fraction = progress.fraction;
+            if (fraction != null && totalBytes > 0) {
+              transferredBytes = (fraction * totalBytes).round();
+            }
+            report(progress.currentPath ?? destinationPath);
+          },
+        );
+        transferredBytes = totalBytes == 0 ? 1 : totalBytes;
+        report(result.outputPath);
+      } on VideoMergeCancelledException {
+        throw const FileSystemException('Merge cancelled');
+      } on VideoMergeException catch (error) {
+        throw TransferExecutionException(
+          code: TransferFailureCode.unknown,
+          message: error.message,
+        );
+      }
+      return;
     }
 
     if (task.operation == TransferOperation.compressArchive) {
@@ -141,6 +174,8 @@ class LocalTransferExecutor implements TransferExecutor {
         case TransferOperation.decrypt:
           throw StateError(
               'Encryption/decryption handled before source iteration');
+        case TransferOperation.mergeVideos:
+          throw StateError('Video merging is handled before source iteration');
       }
     }
   }

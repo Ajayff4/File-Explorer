@@ -1558,7 +1558,8 @@ class _AudioArtwork extends StatelessWidget {
   }
 }
 
-class _VolumeControl extends StatelessWidget {  const _VolumeControl({required this.controller});
+class _VolumeControl extends StatelessWidget {
+  const _VolumeControl({required this.controller});
 
   final VideoPlayerController controller;
 
@@ -1779,81 +1780,83 @@ class _TransportButtons extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             _PlaybackIconButton(
-          tooltip: 'Start',
-          icon: Icons.first_page_rounded,
-          iconColor: iconColor,
-          onPressed: () {
-            controller.seekTo(Duration.zero);
-            onInteraction?.call();
-          },
-        ),
-        if (hasPlaylist)
-          _PlaybackIconButton(
-            tooltip: 'Previous',
-            icon: Icons.skip_previous_rounded,
-            iconColor: iconColor,
-            onPressed: () {
-              onPrevious();
-              onInteraction?.call();
-            },
-          ),
-        _PlaybackIconButton(
-          tooltip: 'Back 10 seconds',
-          icon: Icons.replay_10_rounded,
-          iconColor: iconColor,
-          onPressed: () {
-            _seekBy(controller, const Duration(seconds: -10));
-            onInteraction?.call();
-          },
-        ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
-          child: IconButton.filled(
-            tooltip: value.isPlaying ? 'Pause' : 'Play',
-            iconSize: playIconSize,
-            style: IconButton.styleFrom(
-              backgroundColor: largePlayButton
-                  ? const Color(0xCCFFFFFF)
-                  : Theme.of(context).colorScheme.primary,
-              foregroundColor: largePlayButton ? Colors.black : null,
+              tooltip: 'Start',
+              icon: Icons.first_page_rounded,
+              iconColor: iconColor,
+              onPressed: () {
+                controller.seekTo(Duration.zero);
+                onInteraction?.call();
+              },
             ),
-            onPressed: () {
-              value.isPlaying ? controller.pause() : controller.play();
-              onInteraction?.call();
-            },
-            icon: Icon(
-              value.isPlaying ? Icons.pause_rounded : Icons.play_arrow_rounded,
+            if (hasPlaylist)
+              _PlaybackIconButton(
+                tooltip: 'Previous',
+                icon: Icons.skip_previous_rounded,
+                iconColor: iconColor,
+                onPressed: () {
+                  onPrevious();
+                  onInteraction?.call();
+                },
+              ),
+            _PlaybackIconButton(
+              tooltip: 'Back 10 seconds',
+              icon: Icons.replay_10_rounded,
+              iconColor: iconColor,
+              onPressed: () {
+                _seekBy(controller, const Duration(seconds: -10));
+                onInteraction?.call();
+              },
             ),
-          ),
-        ),
-        _PlaybackIconButton(
-          tooltip: 'Forward 10 seconds',
-          icon: Icons.forward_10_rounded,
-          iconColor: iconColor,
-          onPressed: () {
-            _seekBy(controller, const Duration(seconds: 10));
-            onInteraction?.call();
-          },
-        ),
-        if (hasPlaylist)
-          _PlaybackIconButton(
-            tooltip: 'Next',
-            icon: Icons.skip_next_rounded,
-            iconColor: iconColor,
-            onPressed: () {
-              onNext();
-              onInteraction?.call();
-            },
-          ),
-        _PlaybackIconButton(
-          tooltip: 'End',
-          icon: Icons.last_page_rounded,
-          iconColor: iconColor,
-          onPressed: () {
-            controller.seekTo(controller.value.duration);
-            onInteraction?.call();
-          },
-        ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 6),
+              child: IconButton.filled(
+                tooltip: value.isPlaying ? 'Pause' : 'Play',
+                iconSize: playIconSize,
+                style: IconButton.styleFrom(
+                  backgroundColor: largePlayButton
+                      ? const Color(0xCCFFFFFF)
+                      : Theme.of(context).colorScheme.primary,
+                  foregroundColor: largePlayButton ? Colors.black : null,
+                ),
+                onPressed: () {
+                  value.isPlaying ? controller.pause() : controller.play();
+                  onInteraction?.call();
+                },
+                icon: Icon(
+                  value.isPlaying
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                ),
+              ),
+            ),
+            _PlaybackIconButton(
+              tooltip: 'Forward 10 seconds',
+              icon: Icons.forward_10_rounded,
+              iconColor: iconColor,
+              onPressed: () {
+                _seekBy(controller, const Duration(seconds: 10));
+                onInteraction?.call();
+              },
+            ),
+            if (hasPlaylist)
+              _PlaybackIconButton(
+                tooltip: 'Next',
+                icon: Icons.skip_next_rounded,
+                iconColor: iconColor,
+                onPressed: () {
+                  onNext();
+                  onInteraction?.call();
+                },
+              ),
+            _PlaybackIconButton(
+              tooltip: 'End',
+              icon: Icons.last_page_rounded,
+              iconColor: iconColor,
+              onPressed: () {
+                controller.seekTo(controller.value.duration);
+                onInteraction?.call();
+              },
+            ),
           ],
         ),
       ),

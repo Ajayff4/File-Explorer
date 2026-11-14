@@ -67,7 +67,8 @@ class _ContainerHeader {
 /// name is stored (length-prefixed) inside the encrypted payload instead.
 class EncryptionService {
   EncryptionService({Pbkdf2? pbkdf2, AesGcm? aes})
-      : _pbkdf2 = pbkdf2 ?? Pbkdf2.hmacSha256(iterations: iterations, bits: 256),
+      : _pbkdf2 =
+            pbkdf2 ?? Pbkdf2.hmacSha256(iterations: iterations, bits: 256),
         _aes = aes ?? AesGcm.with256bits();
 
   static const String magic = 'FF4';
@@ -183,9 +184,8 @@ class EncryptionService {
     pos += nonceLen;
     final nameLen = _readU32(data, pos);
     pos += 4;
-    final name = nameLen == 0
-        ? ''
-        : utf8.decode(data.sublist(pos, pos + nameLen));
+    final name =
+        nameLen == 0 ? '' : utf8.decode(data.sublist(pos, pos + nameLen));
     pos += nameLen;
     final cipherLen = _readU32(data, pos);
     pos += 4;
@@ -218,7 +218,8 @@ List<int> _u32(int value) {
 }
 
 int _readU32(Uint8List data, int offset) {
-  return ByteData.sublistView(data, offset, offset + 4).getUint32(0, Endian.big);
+  return ByteData.sublistView(data, offset, offset + 4)
+      .getUint32(0, Endian.big);
 }
 
 Uint8List _concat(List<List<int>> parts) {

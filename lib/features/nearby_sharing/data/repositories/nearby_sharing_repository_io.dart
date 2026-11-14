@@ -484,7 +484,8 @@ class _SocketReader {
     final out = <int>[];
     final completer = Completer<Uint8List>();
     _waiters.add(
-      _BytesWaiter(n, out.addAll, () => completer.complete(Uint8List.fromList(out))),
+      _BytesWaiter(
+          n, out.addAll, () => completer.complete(Uint8List.fromList(out))),
     );
     _pump();
     return completer.future;

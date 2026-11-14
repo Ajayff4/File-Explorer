@@ -49,7 +49,8 @@ class EncryptionRepository {
     var count = 0;
     final skipped = <String>[];
     for (final path in paths) {
-      count += await _encryptPath(path, session, encryptName, skipped, onProgress);
+      count +=
+          await _encryptPath(path, session, encryptName, skipped, onProgress);
     }
     return EncryptionResult(encryptedCount: count, skipped: skipped);
   }
@@ -97,8 +98,8 @@ class EncryptionRepository {
       await for (final entity
           in Directory(path).list(recursive: true, followLinks: false)) {
         if (entity is File && !isEncryptedFile(entity.path)) {
-          count += await _encryptFile(entity.path, session, encryptName, skipped,
-              onProgress);
+          count += await _encryptFile(
+              entity.path, session, encryptName, skipped, onProgress);
         }
       }
       return count;
@@ -141,7 +142,8 @@ class EncryptionRepository {
     if (encryptName) {
       return _uniquePath(p.join(directory, '${_randomId()}$ff4Extension'));
     }
-    return _uniquePath(p.join(directory, '${p.basename(sourcePath)}$ff4Extension'));
+    return _uniquePath(
+        p.join(directory, '${p.basename(sourcePath)}$ff4Extension'));
   }
 
   String _randomId() {
@@ -176,7 +178,8 @@ Future<List<EncryptedFileEntry>> _collectEncryptedFiles(String root) async {
   return results;
 }
 
-Future<void> _walkEncrypted(String path, List<EncryptedFileEntry> results) async {
+Future<void> _walkEncrypted(
+    String path, List<EncryptedFileEntry> results) async {
   try {
     await for (final entity in Directory(path).list(followLinks: false)) {
       try {

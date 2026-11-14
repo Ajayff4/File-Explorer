@@ -339,6 +339,8 @@ class MainActivity: FlutterActivity() {
                 }
             }
 
+        setupVideoMergerBridge(this, flutterEngine)
+
         // Downloader (Chaquopy/Python/yt-dlp) is wired only in the `universal`
         // flavor; the `standard` flavor compiles a no-op of this same function,
         // so nothing downloader-related is present in that build.

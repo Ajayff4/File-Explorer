@@ -37,8 +37,7 @@ class _FtpConnectionFormState extends State<FtpConnectionForm> {
   bool _obscurePassword = true;
 
   bool get _usePrivateKey =>
-      _protocol == FtpProtocol.sftp &&
-      _sftpAuthType == SftpAuthType.privateKey;
+      _protocol == FtpProtocol.sftp && _sftpAuthType == SftpAuthType.privateKey;
 
   @override
   void initState() {
@@ -118,17 +117,18 @@ class _FtpConnectionFormState extends State<FtpConnectionForm> {
       host: _host.text.trim(),
       port: int.parse(_port.text.trim()),
       username: _username.text.trim(),
-      password: _usePrivateKey || _password.text.isEmpty ? null : _password.text,
+      password:
+          _usePrivateKey || _password.text.isEmpty ? null : _password.text,
       remotePath: _remotePath.text.isEmpty ? '/' : _remotePath.text.trim(),
       passiveMode: _passiveMode,
       acceptInvalidCert: _acceptInvalidCert,
-      sftpAuthType: _protocol == FtpProtocol.sftp
-          ? _sftpAuthType
-          : SftpAuthType.password,
+      sftpAuthType:
+          _protocol == FtpProtocol.sftp ? _sftpAuthType : SftpAuthType.password,
       privateKeyPath: _usePrivateKey ? _keyPath : null,
       keyFormat: _usePrivateKey ? _keyFormat : KeyFormat.auto,
-      passphrase:
-          _usePrivateKey && _passphrase.text.isNotEmpty ? _passphrase.text : null,
+      passphrase: _usePrivateKey && _passphrase.text.isNotEmpty
+          ? _passphrase.text
+          : null,
       createdAt: existing?.createdAt ?? now,
       updatedAt: now,
     );
@@ -192,8 +192,9 @@ class _FtpConnectionFormState extends State<FtpConnectionForm> {
                   border: OutlineInputBorder(),
                 ),
                 textCapitalization: TextCapitalization.words,
-                validator: (value) =>
-                    value == null || value.trim().isEmpty ? 'Name is required' : null,
+                validator: (value) => value == null || value.trim().isEmpty
+                    ? 'Name is required'
+                    : null,
               ),
               const SizedBox(height: 12),
               Row(
@@ -364,8 +365,7 @@ class _FtpConnectionFormState extends State<FtpConnectionForm> {
                   contentPadding: EdgeInsets.zero,
                   title: const Text('Passive mode'),
                   value: _passiveMode,
-                  onChanged: (value) =>
-                      setState(() => _passiveMode = value),
+                  onChanged: (value) => setState(() => _passiveMode = value),
                 ),
               ],
               if (_protocol == FtpProtocol.ftps ||

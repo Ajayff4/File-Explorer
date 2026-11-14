@@ -3,6 +3,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:archive/archive.dart';
+import 'package:file_explorer/features/transfers/data/platform/video_merger_platform.dart';
 import 'package:file_explorer/features/transfers/data/repositories/local_transfer_executor_io.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
 import 'package:file_explorer/features/transfers/domain/repositories/transfer_executor.dart';
@@ -500,6 +501,57 @@ void main() {
     );
     expect(await File('${extractDir.path}/empty.txt').readAsString(), '');
   });
+
+  test('merges videos in source order through the platform bridge', () async {
+    final first = File('${tempDir.path}/first.mp4');
+    final second = File('${tempDir.path}/second.mp4');
+    await first.writeAsBytes(List<int>.filled(4, 1));
+    await second.writeAsBytes(List<int>.filled(6, 2));
+    final merger = _FakeVideoMergerPlatform();
+    final progress = <TransferProgress>[];
+
+    await LocalTransferExecutor(videoMerger: merger).execute(
+      _task(
+        operation: TransferOperation.mergeVideos,
+        sourcePaths: [first.path, second.path],
+        destinationPath: '${tempDir.path}/merged.mp4',
+        totalBytes: 10,
+      ),
+      onProgress: progress.add,
+    );
+
+    expect(merger.sourcePaths, [first.path, second.path]);
+    expect(merger.outputPath, '${tempDir.path}/merged.mp4');
+    expect(progress.last.transferredBytes, 10);
+    expect(progress.last.currentItemPath, '${tempDir.path}/merged.mp4');
+  });
+}
+
+class _FakeVideoMergerPlatform extends VideoMergerPlatform {
+  _FakeVideoMergerPlatform();
+
+  List<String>? sourcePaths;
+  String? outputPath;
+
+  @override
+  Future<VideoMergeResult> merge({
+    required String taskId,
+    required List<String> sourcePaths,
+    required String outputPath,
+    required void Function(VideoMergeProgress progress) onProgress,
+    bool allowFfmpegFallback = true,
+  }) async {
+    this.sourcePaths = sourcePaths;
+    this.outputPath = outputPath;
+    onProgress(
+      VideoMergeProgress(
+        taskId: taskId,
+        fraction: 0.5,
+        currentPath: sourcePaths.last,
+      ),
+    );
+    return VideoMergeResult(outputPath: outputPath, reEncoded: false);
+  }
 }
 
 Archive _tarArchive() {

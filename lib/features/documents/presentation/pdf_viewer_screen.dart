@@ -18,13 +18,12 @@ class PdfViewerScreen extends ConsumerStatefulWidget {
 
 class _PdfViewerScreenState extends ConsumerState<PdfViewerScreen> {
   final _pageController = PageController();
+  late final PdfPageRenderer _renderer = ref.read(pdfPageRendererProvider);
 
   int? _pageCount;
   int _currentPage = 0;
   String? _error;
   bool _loading = true;
-
-  PdfPageRenderer get _renderer => ref.read(pdfPageRendererProvider);
 
   @override
   void initState() {

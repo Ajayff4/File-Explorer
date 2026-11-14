@@ -72,7 +72,10 @@ class HomeScreen extends ConsumerWidget {
                         padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                         children: [
                           ListTile(
-                            leading: GlassIconChip(icon: Icons.sync_alt_rounded, color: Theme.of(context).colorScheme.primary, size: 40),
+                            leading: GlassIconChip(
+                                icon: Icons.sync_alt_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 40),
                             title: const Text('Transfer Station'),
                             onTap: () {
                               Navigator.of(sheetContext).pop();
@@ -81,7 +84,10 @@ class HomeScreen extends ConsumerWidget {
                           ),
                           if (enableDownloader)
                             ListTile(
-                              leading: GlassIconChip(icon: Icons.download_rounded, color: Theme.of(context).colorScheme.primary, size: 40),
+                              leading: GlassIconChip(
+                                  icon: Icons.download_rounded,
+                                  color: Theme.of(context).colorScheme.primary,
+                                  size: 40),
                               title: const Text('Universal Downloader'),
                               onTap: () {
                                 Navigator.of(sheetContext).pop();
@@ -89,7 +95,10 @@ class HomeScreen extends ConsumerWidget {
                               },
                             ),
                           ListTile(
-                            leading: GlassIconChip(icon: Icons.hexagon_rounded, color: Theme.of(context).colorScheme.primary, size: 40),
+                            leading: GlassIconChip(
+                                icon: Icons.hexagon_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 40),
                             title: const Text('Core Features'),
                             onTap: () {
                               Navigator.of(sheetContext).pop();
@@ -97,7 +106,10 @@ class HomeScreen extends ConsumerWidget {
                             },
                           ),
                           ListTile(
-                            leading: GlassIconChip(icon: Icons.settings_rounded, color: Theme.of(context).colorScheme.primary, size: 40),
+                            leading: GlassIconChip(
+                                icon: Icons.settings_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 40),
                             title: const Text('Settings'),
                             onTap: () {
                               Navigator.of(sheetContext).pop();
@@ -187,7 +199,10 @@ class _CoreFeaturesTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassTile(
       child: ListTile(
-        leading: GlassIconChip(icon: Icons.auto_awesome_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+        leading: GlassIconChip(
+            icon: Icons.auto_awesome_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            size: 44),
         title: const Text('What this app can do'),
         subtitle: const Text('Core features built into File Explorer'),
         trailing: const Icon(Icons.chevron_right_rounded),
@@ -207,7 +222,10 @@ class _DownloaderTile extends StatelessWidget {
     final summary = _downloaderSummary(context, state);
     return GlassTile(
       child: ListTile(
-        leading: GlassIconChip(icon: Icons.download_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+        leading: GlassIconChip(
+            icon: Icons.download_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            size: 44),
         title: const Text('Universal Downloader'),
         subtitle: Text(summary),
         trailing: const Icon(Icons.chevron_right_rounded),
@@ -245,7 +263,10 @@ class _TransferStationTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return GlassTile(
       child: ListTile(
-        leading: GlassIconChip(icon: Icons.sync_alt_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+        leading: GlassIconChip(
+            icon: Icons.sync_alt_rounded,
+            color: Theme.of(context).colorScheme.primary,
+            size: 44),
         title: const Text('Transfer Station'),
         subtitle: Text(
           '${state.pendingCount} pending - ${state.finishedCount} finished - ${state.failedCount} failed',
@@ -287,7 +308,10 @@ class _StoragePanel extends ConsumerWidget {
             children: [
               Row(
                 children: [
-                  GlassIconChip(icon: Icons.phone_android_rounded, color: colors.primary, size: 44),
+                  GlassIconChip(
+                      icon: Icons.phone_android_rounded,
+                      color: colors.primary,
+                      size: 44),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
@@ -398,8 +422,7 @@ class _ShortcutGrid extends StatelessWidget {
                       Icon(
                         shortcut.icon,
                         size: 34,
-                        color: _colorForShortcut(
-                            context, shortcut.libraryKind),
+                        color: _colorForShortcut(context, shortcut.libraryKind),
                       ),
                       const SizedBox(height: 6),
                       Text(
@@ -694,7 +717,8 @@ class _FavoriteLocationTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     return GlassTile(
       child: ListTile(
-        leading: const GlassIconChip(icon: Icons.star_rounded, color: Colors.amber, size: 44),
+        leading: const GlassIconChip(
+            icon: Icons.star_rounded, color: Colors.amber, size: 44),
         title: Text(
           favorite.label,
           maxLines: 1,

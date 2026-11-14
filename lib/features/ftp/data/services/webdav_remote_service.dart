@@ -42,8 +42,7 @@ class WebDavRemoteService implements RemoteFileService {
     request.headers.addAll(_headers(connection));
     request.headers['Depth'] = '1';
     request.headers['Content-Type'] = 'application/xml; charset=utf-8';
-    request.body =
-        '<?xml version="1.0" encoding="UTF-8"?>'
+    request.body = '<?xml version="1.0" encoding="UTF-8"?>'
         '<d:propfind xmlns:d="DAV:"><d:prop>'
         '<d:displayname/><d:resourcetype/>'
         '<d:getcontentlength/><d:getlastmodified/>'
@@ -129,11 +128,9 @@ class WebDavRemoteService implements RemoteFileService {
     final document = XmlDocument.parse(body);
     final entries = <RemoteEntry>[];
     for (final response in document.descendants.whereType<XmlElement>().where(
-      (element) => element.name.local == 'response',
-    )) {
-      final hrefElement = response.children
-          .whereType<XmlElement>()
-          .firstWhere(
+          (element) => element.name.local == 'response',
+        )) {
+      final hrefElement = response.children.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'href',
             orElse: () => XmlElement(XmlName('href')),
           );
@@ -147,48 +144,37 @@ class WebDavRemoteService implements RemoteFileService {
       }
       if (path == requestPath) continue;
 
-      final propstat = response.descendants
-          .whereType<XmlElement>()
-          .firstWhere(
+      final propstat = response.descendants.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'propstat',
             orElse: () => XmlElement(XmlName('propstat')),
           );
-      final prop = propstat.children
-          .whereType<XmlElement>()
-          .firstWhere(
+      final prop = propstat.children.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'prop',
             orElse: () => XmlElement(XmlName('prop')),
           );
 
-      final resourceType = prop.children
-          .whereType<XmlElement>()
-          .firstWhere(
+      final resourceType = prop.children.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'resourcetype',
             orElse: () => XmlElement(XmlName('resourcetype')),
           );
       final isDirectory = resourceType.descendants.whereType<XmlElement>().any(
-        (element) => element.name.local == 'collection',
-      );
-
-      final displayNameElement = prop.children
-          .whereType<XmlElement>()
-          .firstWhere(
-            (element) => element.name.local == 'displayname',
-            orElse: () => XmlElement(XmlName('displayname')),
+            (element) => element.name.local == 'collection',
           );
+
+      final displayNameElement =
+          prop.children.whereType<XmlElement>().firstWhere(
+                (element) => element.name.local == 'displayname',
+                orElse: () => XmlElement(XmlName('displayname')),
+              );
       final displayName = displayNameElement.innerText.trim();
 
-      final sizeElement = prop.children
-          .whereType<XmlElement>()
-          .firstWhere(
+      final sizeElement = prop.children.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'getcontentlength',
             orElse: () => XmlElement(XmlName('getcontentlength')),
           );
       final sizeBytes = int.tryParse(sizeElement.innerText.trim());
 
-      final modifiedElement = prop.children
-          .whereType<XmlElement>()
-          .firstWhere(
+      final modifiedElement = prop.children.whereType<XmlElement>().firstWhere(
             (element) => element.name.local == 'getlastmodified',
             orElse: () => XmlElement(XmlName('getlastmodified')),
           );

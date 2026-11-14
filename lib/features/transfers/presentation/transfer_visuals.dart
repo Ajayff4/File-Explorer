@@ -14,6 +14,7 @@ IconData iconForTransferOperation(TransferOperation operation) {
     TransferOperation.decrypt => Icons.lock_open_rounded,
     TransferOperation.receive => Icons.download_rounded,
     TransferOperation.send => Icons.upload_rounded,
+    TransferOperation.mergeVideos => Icons.merge_type_rounded,
   };
 }
 
@@ -30,6 +31,7 @@ Color colorForTransferOperation(TransferOperation operation) {
     TransferOperation.decrypt => const Color(0xFF546E7A),
     TransferOperation.receive => const Color(0xFF1E88E5),
     TransferOperation.send => const Color(0xFF1E88E5),
+    TransferOperation.mergeVideos => const Color(0xFF7B1FA2),
   };
 }
 

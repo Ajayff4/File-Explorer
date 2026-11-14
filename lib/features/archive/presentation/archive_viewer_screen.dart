@@ -171,7 +171,6 @@ class _ArchiveEntryTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final extension = _extensionFor(entry.name);
 
     return GlassTile(
       margin: const EdgeInsets.symmetric(horizontal: 12),
@@ -190,35 +189,35 @@ class _ArchiveEntryTile extends StatelessWidget {
                       color: colorScheme.primary,
                       size: 52,
                     )
-                  : FileTypeBadge(
-                      extension: extension,
-                      color: _colorForExtension(context, extension),
+                  : FileTypeArtwork(
+                      name: entry.name,
+                      size: 52,
                     ),
             ),
           ),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    entry.name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodyLarge,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    _buildSubtitle(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: Theme.of(context).textTheme.bodySmall,
-                  ),
-                ],
-              ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  entry.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  _buildSubtitle(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -274,49 +273,6 @@ class _ArchiveViewerError extends StatelessWidget {
       ),
     );
   }
-}
-
-String _extensionFor(String name) {
-  final dotIndex = name.lastIndexOf('.');
-  if (dotIndex <= 0 || dotIndex == name.length - 1) {
-    return '';
-  }
-  return name.substring(dotIndex + 1).toLowerCase();
-}
-
-Color _colorForExtension(BuildContext context, String extension) {
-  final colorScheme = Theme.of(context).colorScheme;
-  return switch (extension) {
-    'pdf' => FileEntryColors.pdf,
-    'doc' || 'docx' || 'odt' || 'rtf' => FileEntryColors.document,
-    'xls' || 'xlsx' || 'ods' || 'csv' => FileEntryColors.spreadsheet,
-    'ppt' || 'pptx' || 'odp' => FileEntryColors.presentation,
-    'txt' || 'md' || 'log' => FileEntryColors.text,
-    'json' || 'xml' || 'yaml' || 'yml' => FileEntryColors.data,
-    'html' ||
-    'css' ||
-    'js' ||
-    'ts' ||
-    'dart' ||
-    'kt' ||
-    'java' ||
-    'py' =>
-      FileEntryColors.code,
-    'zip' ||
-    'tar' ||
-    'tgz' ||
-    'tbz2' ||
-    'txz' ||
-    'gz' ||
-    'bz2' ||
-    'xz' =>
-      FileEntryColors.archive,
-    'apk' || 'apks' || 'xapk' || 'apkm' || 'aab' => FileEntryColors.app,
-    'jpg' || 'jpeg' || 'png' || 'gif' || 'webp' => FileEntryColors.image,
-    'mp4' || 'mkv' || 'mov' || 'webm' => FileEntryColors.video,
-    'mp3' || 'flac' || 'wav' || 'm4a' => FileEntryColors.audio,
-    _ => colorScheme.onSurfaceVariant,
-  };
 }
 
 Future<void> _openArchiveWithSystem(

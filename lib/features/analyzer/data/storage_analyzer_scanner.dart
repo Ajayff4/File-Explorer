@@ -4,20 +4,66 @@ import 'dart:isolate';
 import 'package:file_explorer/features/analyzer/domain/entities/storage_analysis.dart';
 
 const _imageExts = {
-  'jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp', 'svg', 'heic', 'heif',
+  'jpg',
+  'jpeg',
+  'png',
+  'gif',
+  'bmp',
+  'webp',
+  'svg',
+  'heic',
+  'heif',
 };
 const _videoExts = {
-  'mp4', 'avi', 'mov', 'mkv', 'wmv', 'flv', 'webm', 'm4v', '3gp',
+  'mp4',
+  'avi',
+  'mov',
+  'mkv',
+  'wmv',
+  'flv',
+  'webm',
+  'm4v',
+  '3gp',
 };
 const _audioExts = {
-  'mp3', 'wav', 'flac', 'aac', 'ogg', 'wma', 'm4a', 'opus', 'aiff',
+  'mp3',
+  'wav',
+  'flac',
+  'aac',
+  'ogg',
+  'wma',
+  'm4a',
+  'opus',
+  'aiff',
 };
 const _docExts = {
-  'pdf', 'doc', 'docx', 'odt', 'rtf', 'txt', 'md', 'log',
-  'xls', 'xlsx', 'ods', 'csv', 'ppt', 'pptx', 'odp',
+  'pdf',
+  'doc',
+  'docx',
+  'odt',
+  'rtf',
+  'txt',
+  'md',
+  'log',
+  'xls',
+  'xlsx',
+  'ods',
+  'csv',
+  'ppt',
+  'pptx',
+  'odp',
 };
 const _archiveExts = {
-  'zip', 'tar', 'gz', 'bz2', 'xz', 'tgz', 'tbz2', 'txz', '7z', 'rar',
+  'zip',
+  'tar',
+  'gz',
+  'bz2',
+  'xz',
+  'tgz',
+  'tbz2',
+  'txz',
+  '7z',
+  'rar',
 };
 const _appExts = {'apk', 'apks', 'xapk', 'apkm', 'aab'};
 

@@ -15,8 +15,7 @@ class FakeDownloadEngine implements DownloadEngine {
   final List<String> cancelledTaskIds = [];
   final List<String> pausedTaskIds = [];
   final List<String> resumedTaskIds = [];
-  final List<({String url, DownloadMediaType mediaType})> resolveRequests =
-      [];
+  final List<({String url, DownloadMediaType mediaType})> resolveRequests = [];
   final List<
       ({
         String taskId,

@@ -1,7 +1,6 @@
 import 'package:file_explorer/features/downloader/data/downloader_database.dart';
 import 'package:file_explorer/features/downloader/data/downloader_database_connection_stub.dart'
-    if (dart.library.io)
-        'package:file_explorer/features/downloader/data/downloader_database_connection_io.dart';
+    if (dart.library.io) 'package:file_explorer/features/downloader/data/downloader_database_connection_io.dart';
 import 'package:file_explorer/features/downloader/data/downloader_history_backup.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 

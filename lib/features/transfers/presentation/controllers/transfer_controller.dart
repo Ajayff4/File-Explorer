@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:file_explorer/features/transfers/data/platform/video_merger_platform.dart';
 import 'package:file_explorer/features/transfers/data/repositories/transfer_executor_provider.dart';
 import 'package:file_explorer/features/transfers/data/repositories/transfer_task_store_provider.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
@@ -336,6 +337,12 @@ class TransferController extends StateNotifier<TransferState> {
   }
 
   void cancel(String taskId) {
+    final task = _taskById(taskId);
+    if (task != null &&
+        task.canCancel &&
+        task.operation == TransferOperation.mergeVideos) {
+      unawaited(const VideoMergerPlatform().cancel(taskId));
+    }
     _replaceTask(
       taskId,
       (task, now) => task.canCancel

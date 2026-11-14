@@ -43,7 +43,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Set the current folder as the Home/startup folder (clearable in Settings).
 - ✅ Batch rename — find/replace, prefix, suffix, numbering (start/step/padding), preserve extension, and a live preview with validation errors.
 - ✅ Hide/unhide any file or folder via a dot-prefix rename; pairs with the Show hidden files setting.
-- ✅ "New Folder" / "New File" actions.
+- ✅ "New Folder" / "New File" actions — blank files accept any extension, with quick text/code presets (`.txt`, `.md`, `.tsx`, `.py`, `.json`, …).
 - ✅ Properties panel with folder-size computation + multi-select summary, plus streamed MD5/SHA-1/SHA-256/SHA-512 checksums with copy.
 - ✅ Type-filter folder listings via MediaStore `countMedia`, walker fallback.
 - ✅ Progressive loading — no fake storage in production.
@@ -55,7 +55,8 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Docs/Apps/Archives served from MediaStore.Files + per-folder `queryFiles`.
 - ✅ Folder view grouped by parent folder with per-folder counts.
 - ✅ Grid + list toggle, sort via `...` menu (Name/Modified/Size/Type).
-- ✅ Hybrid thumbnail caching — native MediaStore thumbnail first, persistent disk cache, decode fallback; APK icon extraction and typed icons.
+- ✅ Hybrid thumbnail caching — native MediaStore thumbnail first, persistent disk cache, decode fallback; APK icon extraction and rich file-type artwork.
+- ✅ Rich file-type artwork (Tabler glyphs + brand colors) for documents, spreadsheets, presentations, code/languages, archives, media, apps, fonts, and disk images; real thumbnails and folder icons are preserved.
 - ✅ Shared `FileEntryListTile` + formatting helpers.
 
 ### 📊 Storage Analyzer
@@ -82,7 +83,7 @@ feature below works end to end on a real device over wireless ADB.
 ### 🗜️ Archives
 
 - ✅ In-app `.zip` browsing, folder viewer, back/refresh, breadcrumbs.
-- ✅ Type badges + human-readable sizes; `Open with` via system chooser.
+- ✅ Rich file-type artwork + human-readable sizes; `Open with` via system chooser.
 - ✅ "Extract here" workflow for ZIP/TAR/GZ/TAR.GZ and extract-only `.7z` (RAR not supported).
 
 ### 🔁 Transfers
@@ -90,6 +91,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Copy/move/rename/delete queue with `Paste here` picker.
 - ✅ Conflict choices: `Skip`, `Replace`, `Keep both`.
 - ✅ Persistent queue/history via Drift.
+- ✅ Video merger — select two or more videos, reorder clips, choose the output folder/name, and queue the merge. Compatible clips are concatenated losslessly via native `MediaExtractor`/`MediaMuxer` in both flavors; the `universal` flavor also re-encodes mismatched clips with the FFmpeg that ships in its downloader bundle (`standard` has no downloader/FFmpeg, so it keeps the lossless path only).
 - ✅ Post-transfer MediaStore rescan so new files appear, moved sources update.
 
 ### 🗑️ Recycle Bin
@@ -111,6 +113,7 @@ feature below works end to end on a real device over wireless ADB.
 
 - ✅ Paste a YouTube/Instagram/Twitter/other media link and download as video or audio.
 - ✅ yt-dlp bundled into the APK via Chaquopy (CPython 3.12, 64-bit ABIs).
+- ✅ Static pure-LGPL FFmpeg ships as `jniLibs/<abi>/libffmpeg.so` and executes from `nativeLibraryDir` (Android 10+ blocks `exec()` in the writable app home); used for video+audio merging and the video merger's re-encode fallback.
 - ✅ Queue with live progress/speed, retry, cancel, and a concurrent-download limit.
 - ✅ Persistent history and download settings via Drift.
 - ✅ Finished files expose Move-to (transfer-backed), Open folder, and Browse.
@@ -382,10 +385,10 @@ flutter build appbundle --flavor standard --dart-define=ENABLE_DOWNLOADER=false
 ```
 
 > The `ENABLE_DOWNLOADER` flag is compile-time (`const bool.fromEnvironment`), so the
-> downloader graph is tree-shaken out of `standard`. Chaquopy is applied to the Gradle
-> build for **all** flavors, but only the `universal` flavor configures a Python version
-> + `pip install yt-dlp` (via `productFlavors.universal`), so the `standard` APK still
-> ships with no Python/yt-dlp/libchaquopy. See `docs/PLAY_STORE_FLAVORS.md` for the full
+> downloader graph is tree-shaken out of `standard`. The Chaquopy Gradle plugin is skipped
+> entirely for standard-only builds, and only the `universal` flavor configures a Python
+> version + `pip install yt-dlp`, so the `standard` APK ships with no
+> Python/yt-dlp/libchaquopy/FFmpeg. See `docs/PLAY_STORE_FLAVORS.md` for the full
 > rationale and the trace-verification steps.
 
 - **Android debug APK** — `flutter build apk --debug`

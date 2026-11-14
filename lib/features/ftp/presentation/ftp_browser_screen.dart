@@ -29,8 +29,7 @@ class FtpBrowserScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final store = ref.watch(ftpControllerProvider);
-    final connection =
-        initialConnection ?? store.connectionFor(connectionId);
+    final connection = initialConnection ?? store.connectionFor(connectionId);
     if (connection == null) {
       return Scaffold(
         appBar: AppBar(
@@ -89,125 +88,122 @@ class _FtpBrowserView extends ConsumerWidget {
         return false;
       },
       child: Scaffold(
-      appBar: AppBar(
-        leading: IconButton(
-          tooltip: 'Back',
-          onPressed: () {
-            if (state.canGoUp && !state.isConnecting) {
-              controller.goUp();
-            } else if (context.canPop()) {
-              context.pop();
-            } else {
-              context.go('/ftp');
-            }
-          },
-          icon: const Icon(Icons.arrow_back_rounded),
-        ),
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(connection.name),
-            Text(
-              '${connection.protocol.label} · ${state.currentPath}',
-              style: Theme.of(context).textTheme.bodySmall,
+        appBar: AppBar(
+          leading: IconButton(
+            tooltip: 'Back',
+            onPressed: () {
+              if (state.canGoUp && !state.isConnecting) {
+                controller.goUp();
+              } else if (context.canPop()) {
+                context.pop();
+              } else {
+                context.go('/ftp');
+              }
+            },
+            icon: const Icon(Icons.arrow_back_rounded),
+          ),
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(connection.name),
+              Text(
+                '${connection.protocol.label} · ${state.currentPath}',
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              tooltip: state.isGrid ? 'List view' : 'Grid view',
+              onPressed:
+                  state.isConnecting ? null : () => controller.toggleView(),
+              icon: Icon(
+                state.isGrid
+                    ? Icons.view_list_rounded
+                    : Icons.grid_view_rounded,
+              ),
+            ),
+            IconButton(
+              tooltip: 'Refresh',
+              onPressed: state.isConnecting ? null : () => controller.refresh(),
+              icon: const Icon(Icons.refresh_rounded),
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: state.isGrid ? 'List view' : 'Grid view',
-            onPressed:
-                state.isConnecting ? null : () => controller.toggleView(),
-            icon: Icon(
-              state.isGrid
-                  ? Icons.view_list_rounded
-                  : Icons.grid_view_rounded,
+        body: switch (state) {
+          FtpBrowserState(isConnecting: true) => const Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  CircularProgressIndicator(),
+                  SizedBox(height: 12),
+                  Text('Connecting'),
+                ],
+              ),
             ),
-          ),
-          IconButton(
-            tooltip: 'Refresh',
-            onPressed:
-                state.isConnecting ? null : () => controller.refresh(),
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
-      ),
-      body: switch (state) {
-        FtpBrowserState(isConnecting: true) => const Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                CircularProgressIndicator(),
-                SizedBox(height: 12),
-                Text('Connecting'),
-              ],
+          FtpBrowserState(error: final error?) when state.entries.isEmpty =>
+            _ErrorView(
+              error: error,
+              onRetry: () => controller.connect(),
             ),
-          ),
-        FtpBrowserState(error: final error?) when state.entries.isEmpty =>
-          _ErrorView(
-            error: error,
-            onRetry: () => controller.connect(),
-          ),
-        _ => RefreshIndicator(
-            onRefresh: () => controller.refresh(),
-            child: state.entries.isEmpty
-                ? ListView(
-                    children: [
-                      const SizedBox(height: 80),
-                      Center(
-                        child: state.isLoading
-                            ? const Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  CircularProgressIndicator(),
-                                  SizedBox(height: 12),
-                                  Text('Loading'),
-                                ],
-                              )
-                            : const Text('Empty folder'),
-                      ),
-                    ],
-                  )
-                : state.isGrid
-                    ? GridView.builder(
-                        padding:
-                            const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        itemCount: state.entries.length,
-                        gridDelegate:
-                            const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          mainAxisSpacing: 8,
-                          crossAxisSpacing: 8,
-                          childAspectRatio: 0.85,
+          _ => RefreshIndicator(
+              onRefresh: () => controller.refresh(),
+              child: state.entries.isEmpty
+                  ? ListView(
+                      children: [
+                        const SizedBox(height: 80),
+                        Center(
+                          child: state.isLoading
+                              ? const Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    CircularProgressIndicator(),
+                                    SizedBox(height: 12),
+                                    Text('Loading'),
+                                  ],
+                                )
+                              : const Text('Empty folder'),
                         ),
-                        itemBuilder: (context, index) {
-                          final entry = state.entries[index];
-                          return _EntryGridTile(
-                            connection: connection,
-                            entry: entry,
-                            onOpen: () =>
-                                controller.openDirectory(entry.path),
-                          );
-                        },
-                      )
-                    : ListView.separated(
-                        padding:
-                            const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                        itemCount: state.entries.length,
-                        separatorBuilder: (_, __) =>
-                            const SizedBox(height: 4),
-                        itemBuilder: (context, index) {
-                          final entry = state.entries[index];
-                          return _EntryTile(
-                            connection: connection,
-                            entry: entry,
-                            onOpen: () =>
-                                controller.openDirectory(entry.path),
-                          );
-                        },
-                      ),
-          ),
-      },
+                      ],
+                    )
+                  : state.isGrid
+                      ? GridView.builder(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          itemCount: state.entries.length,
+                          gridDelegate:
+                              const SliverGridDelegateWithFixedCrossAxisCount(
+                            crossAxisCount: 3,
+                            mainAxisSpacing: 8,
+                            crossAxisSpacing: 8,
+                            childAspectRatio: 0.85,
+                          ),
+                          itemBuilder: (context, index) {
+                            final entry = state.entries[index];
+                            return _EntryGridTile(
+                              connection: connection,
+                              entry: entry,
+                              onOpen: () =>
+                                  controller.openDirectory(entry.path),
+                            );
+                          },
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+                          itemCount: state.entries.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 4),
+                          itemBuilder: (context, index) {
+                            final entry = state.entries[index];
+                            return _EntryTile(
+                              connection: connection,
+                              entry: entry,
+                              onOpen: () =>
+                                  controller.openDirectory(entry.path),
+                            );
+                          },
+                        ),
+            ),
+        },
       ),
     );
   }
@@ -246,12 +242,9 @@ class _EntryTile extends ConsumerWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: entry.isDirectory
-            ? null
-            : Text(_details(entry)),
-        trailing: entry.isDirectory
-            ? const Icon(Icons.chevron_right_rounded)
-            : null,
+        subtitle: entry.isDirectory ? null : Text(_details(entry)),
+        trailing:
+            entry.isDirectory ? const Icon(Icons.chevron_right_rounded) : null,
         onTap: entry.isDirectory
             ? onOpen
             : () => openRemoteFileForPreview(

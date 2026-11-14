@@ -84,7 +84,9 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
                         .read(recycleBinGridViewProvider.notifier)
                         .state = !isGrid,
                     icon: Icon(
-                      isGrid ? Icons.view_list_rounded : Icons.grid_view_rounded,
+                      isGrid
+                          ? Icons.view_list_rounded
+                          : Icons.grid_view_rounded,
                     ),
                   ),
                   IconButton(
@@ -96,8 +98,7 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
               ],
       ),
       body: switch (state) {
-        RecycleBinState(loading: true) =>
-          const AppLoadingIndicator(),
+        RecycleBinState(loading: true) => const AppLoadingIndicator(),
         RecycleBinState(error: final error?) => Center(child: Text(error)),
         RecycleBinState(items: final items) => items.isEmpty
             ? const _EmptyView()
@@ -120,9 +121,8 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
           selected: _selectedIds.contains(item.id),
           onTap: () => _onItemTap(item),
           onLongPress: () => _enterSelection(item),
-          onRestore: () => ref
-              .read(recycleBinControllerProvider.notifier)
-              .restore(item),
+          onRestore: () =>
+              ref.read(recycleBinControllerProvider.notifier).restore(item),
           onDelete: () => _deletePermanently(item),
         );
       },
@@ -130,10 +130,8 @@ class _RecycleBinScreenState extends ConsumerState<RecycleBinScreen> {
   }
 
   Future<void> _deletePermanently(TrashItem item) async {
-    final shouldConfirm = ref
-        .read(settingsControllerProvider)
-        .settings
-        .confirmDestructiveActions;
+    final shouldConfirm =
+        ref.read(settingsControllerProvider).settings.confirmDestructiveActions;
     if (shouldConfirm) {
       final confirmed = await _confirmPermanentDelete(context, 1);
       if (confirmed != true) return;

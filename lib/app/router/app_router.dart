@@ -11,6 +11,7 @@ import 'package:file_explorer/features/media/presentation/media_folder_screen.da
 import 'package:file_explorer/features/media/presentation/media_library_screen.dart';
 import 'package:file_explorer/features/media/presentation/media_viewer_screen.dart';
 import 'package:file_explorer/features/media/presentation/text_file_viewer_screen.dart';
+import 'package:file_explorer/features/media/presentation/video_merge_screen.dart';
 import 'package:file_explorer/features/nearby_sharing/presentation/nearby_share_screen.dart';
 import 'package:file_explorer/features/search/presentation/search_screen.dart';
 import 'package:file_explorer/features/analyzer/presentation/storage_analyzer_screen.dart';
@@ -187,6 +188,14 @@ List<RouteBase> buildAppRoutes() {
       },
     ),
     GoRoute(
+      path: AppRoutes.videoMerge,
+      builder: (context, state) {
+        final extra = state.extra;
+        final paths = extra is List<String> ? extra : const <String>[];
+        return VideoMergeScreen(initialPaths: paths);
+      },
+    ),
+    GoRoute(
       path: AppRoutes.textViewer,
       builder: (context, state) {
         final extra = state.extra;
@@ -266,6 +275,7 @@ class AppRoutes {
   static const mediaLibrary = '/media/:kind';
   static const mediaFolder = '/media/:kind/folder';
   static const mediaViewer = '/preview';
+  static const videoMerge = '/merge-videos';
   static const textViewer = '/text-preview';
   static const pdfViewer = '/pdf-viewer';
   static const epubViewer = '/epub-viewer';

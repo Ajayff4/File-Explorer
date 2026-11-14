@@ -38,8 +38,8 @@ class RecycleBinController extends StateNotifier<RecycleBinState> {
 
     state = const RecycleBinState(loading: true);
     try {
-      final items =
-          await _repository.listTrash(RecycleBinRepository.trashRootFor(volumeRoot));
+      final items = await _repository
+          .listTrash(RecycleBinRepository.trashRootFor(volumeRoot));
       state = RecycleBinState(loading: false, items: items);
     } catch (error) {
       state = RecycleBinState(loading: false, error: error.toString());
@@ -78,7 +78,8 @@ class RecycleBinController extends StateNotifier<RecycleBinState> {
     final volumeRoot = _volumeRoot;
     if (volumeRoot == null) return;
     try {
-      await _repository.emptyTrash(RecycleBinRepository.trashRootFor(volumeRoot));
+      await _repository
+          .emptyTrash(RecycleBinRepository.trashRootFor(volumeRoot));
     } catch (_) {}
     await refresh();
   }

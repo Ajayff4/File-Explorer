@@ -26,8 +26,7 @@ class AppLoadingIndicator extends StatelessWidget {
                   height: 64,
                   child: CircularProgressIndicator(strokeWidth: 5),
                 ),
-                if (icon != null)
-                  Icon(icon, color: colors.primary, size: 26),
+                if (icon != null) Icon(icon, color: colors.primary, size: 26),
               ],
             ),
           ),

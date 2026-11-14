@@ -55,9 +55,10 @@ class _FilePickerSheetState extends State<FilePickerSheet> {
       if (!mounted) return;
       final folders = listing.entries.where((entry) => entry.isFolder).toList()
         ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
-      final files =
-          listing.entries.where((entry) => !entry.isFolder && _matches(entry)).toList()
-            ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+      final files = listing.entries
+          .where((entry) => !entry.isFolder && _matches(entry))
+          .toList()
+        ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
       setState(() {
         _folders = folders;
         _files = files;
@@ -131,7 +132,8 @@ class _FilePickerSheetState extends State<FilePickerSheet> {
                             const Divider(height: 1),
                           for (final file in _files)
                             ListTile(
-                              leading: const Icon(Icons.insert_drive_file_rounded),
+                              leading:
+                                  const Icon(Icons.insert_drive_file_rounded),
                               title: Text(file.name),
                               onTap: () => widget.onSelected(file.path),
                             ),

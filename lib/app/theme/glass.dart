@@ -325,8 +325,7 @@ class GlassBlur extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isDark =
-        Theme.of(context).colorScheme.brightness == Brightness.dark;
+    final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     return RepaintBoundary(
       child: ClipRect(
         child: BackdropFilter(
@@ -499,8 +498,7 @@ class GlassIconChip extends StatelessWidget {
 
 /// Deepened end-stop for monochrome accent gradients (buttons, nav pills,
 /// meter bars) — matches the [GlowButton] language.
-Color glassDeep(Color color) =>
-    Color.lerp(color, Colors.black, 0.28) ?? color;
+Color glassDeep(Color color) => Color.lerp(color, Colors.black, 0.28) ?? color;
 
 /// Gradient meter bar with outer glow and a track that reads on both
 /// brightnesses — replaces flat [LinearProgressIndicator]s for storage and
@@ -575,7 +573,8 @@ class GlowButton extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     // Monochrome primary gradient — tertiary strays out of the theme
     // (yellowish on purple) so it is never used here.
-    final deep = Color.lerp(scheme.primary, Colors.black, 0.28) ?? scheme.primary;
+    final deep =
+        Color.lerp(scheme.primary, Colors.black, 0.28) ?? scheme.primary;
     final button = Container(
       height: height,
       padding: const EdgeInsets.symmetric(horizontal: 24),

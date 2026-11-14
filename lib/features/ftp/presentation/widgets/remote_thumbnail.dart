@@ -24,8 +24,7 @@ class RemoteThumbnail extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (entry.isDirectory ||
-        !FtpBrowserController.isImageName(entry.name)) {
+    if (entry.isDirectory || !FtpBrowserController.isImageName(entry.name)) {
       return fallback;
     }
     final future = ref

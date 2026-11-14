@@ -73,6 +73,15 @@ android {
     }
 }
 
+androidComponents {
+    onVariants(selector().withFlavor("store", "universal")) { variant ->
+        // The bundled ffmpeg is a static executable shipped as
+        // libffmpeg.so. It must be extracted to nativeLibraryDir because
+        // Android 10+ blocks exec() from the writable app home.
+        variant.packaging.jniLibs.useLegacyPackaging.set(true)
+    }
+}
+
 if (!standardOnlyBuild) {
 chaquopy {
     // Scope the Python runtime/yt-dlp to the `universal` flavor only. Note

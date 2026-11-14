@@ -316,13 +316,19 @@ class _DownloaderSettingsCard extends ConsumerWidget {
           children: [
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: GlassIconChip(icon: Icons.tune_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+              leading: GlassIconChip(
+                  icon: Icons.tune_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 44),
               title: const Text('Download settings'),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              leading: GlassIconChip(icon: Icons.speed_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+              leading: GlassIconChip(
+                  icon: Icons.speed_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 44),
               title: const Text('Concurrent downloads'),
               subtitle: Text(
                 '${settings.maxConcurrentDownloads} '
@@ -353,7 +359,10 @@ class _DownloaderSettingsCard extends ConsumerWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              leading: GlassIconChip(icon: Icons.folder_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+              leading: GlassIconChip(
+                  icon: Icons.folder_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 44),
               title: const Text('Download folder'),
               subtitle: Text(
                 settings.outputDirectory.isEmpty
@@ -383,7 +392,10 @@ class _DownloaderSettingsCard extends ConsumerWidget {
             ListTile(
               contentPadding: EdgeInsets.zero,
               dense: true,
-              leading: GlassIconChip(icon: Icons.cookie_rounded, color: Theme.of(context).colorScheme.primary, size: 44),
+              leading: GlassIconChip(
+                  icon: Icons.cookie_rounded,
+                  color: Theme.of(context).colorScheme.primary,
+                  size: 44),
               title: const Text('Cookies'),
               subtitle: Text(
                 state.hasCookies
@@ -949,11 +961,9 @@ class _CompletedTaskMenu extends ConsumerWidget {
                   );
             }
           case _CompletedAction.openFolder:
-            context.push('/downloader/browse',
-                extra: task.outputDirectory);
+            context.push('/downloader/browse', extra: task.outputDirectory);
           case _CompletedAction.browse:
-            context.push('/downloader/browse',
-                extra: task.outputDirectory);
+            context.push('/downloader/browse', extra: task.outputDirectory);
           case _CompletedAction.copyUrl:
             _copyTaskUrl(context, task);
         }
@@ -1052,7 +1062,6 @@ class _EmptyDownloaderQueue extends StatelessWidget {
     );
   }
 }
-
 
 class _YtDlpUpdateSheet extends ConsumerStatefulWidget {
   const _YtDlpUpdateSheet({required this.engine});

@@ -313,6 +313,25 @@ void main() {
       expect(state.selectionAnchorPath, isNull);
     });
   });
+
+  test('creates text files with any extension', () async {
+    final repository = _MultiVolumeStorageRepository();
+    final container = _createExplorerContainer(repository: repository);
+    addTearDown(container.dispose);
+
+    await _waitForExplorerLoad(container);
+
+    final created = await container
+        .read(explorerControllerProvider.notifier)
+        .createFile('app.tsx', content: 'export {}');
+
+    expect(created, isTrue);
+    expect(
+      repository.lastCreatedFilePath,
+      '${_MultiVolumeStorageRepository.primaryPath}/app.tsx',
+    );
+    expect(repository.lastCreatedFileContent, 'export {}');
+  });
 }
 
 class _RecordingStoragePermissionRepository
@@ -351,11 +370,14 @@ Future<void> _waitForExplorerLoad(ProviderContainer container) async {
   fail('Explorer did not finish loading');
 }
 
-ProviderContainer _createExplorerContainer({String? startPath}) {
+ProviderContainer _createExplorerContainer({
+  String? startPath,
+  StorageRepository? repository,
+}) {
   return ProviderContainer(
     overrides: [
       storageRepositoryProvider.overrideWithValue(
-        _MultiVolumeStorageRepository(),
+        repository ?? _MultiVolumeStorageRepository(),
       ),
       recentLocationStoreProvider.overrideWithValue(
         InMemoryRecentLocationStore(),
@@ -454,8 +476,13 @@ class _MultiVolumeStorageRepository implements StorageRepository {
     return true;
   }
 
+  String? lastCreatedFilePath;
+  String? lastCreatedFileContent;
+
   @override
   Future<bool> createFile(String path, {String content = ''}) async {
+    lastCreatedFilePath = path;
+    lastCreatedFileContent = content;
     return true;
   }
 }

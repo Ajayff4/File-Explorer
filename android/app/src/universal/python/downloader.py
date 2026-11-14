@@ -33,6 +33,13 @@ def _app_files_dir():
 
 
 _UPDATE_BASE = os.path.join(_app_files_dir(), "ytdlp_updates")
+_ffmpeg_path = None
+
+
+def set_ffmpeg_path(path):
+    """Set the executable bundled ffmpeg location (from nativeLibraryDir)."""
+    global _ffmpeg_path
+    _ffmpeg_path = path
 
 # If a runtime-updated yt-dlp exists in app-private storage, load it ahead of
 # the copy bundled into the APK.
@@ -130,16 +137,20 @@ def _format_for(media_type, quality):
 def _ffmpeg_location():
     """Locate a usable ffmpeg binary for merging separate video+audio streams.
 
-    Priority: IMAGEIO_FFMPEG_EXE (test harness), the binary bundled into app
-    storage (copied from assets by MainActivity), the system PATH, then
-    imageio-ffmpeg's bundled copy if present.
+    Priority: IMAGEIO_FFMPEG_EXE (test harness), the bundled native library
+    path (set by MainActivity from nativeLibraryDir), legacy app-storage
+    locations, the system PATH, then imageio-ffmpeg's bundled copy if present.
     """
-    candidates = [os.environ.get("IMAGEIO_FFMPEG_EXE", "")]
+    candidates = [os.environ.get("IMAGEIO_FFMPEG_EXE", ""), _ffmpeg_path or ""]
     home = _app_files_dir()
     candidates.append(os.path.join(home, "ffmpeg"))
     candidates.append("/data/data/com.ajayff4.fileexplorer/files/ffmpeg")
     for candidate in candidates:
-        if candidate and os.path.isfile(candidate):
+        if (
+            candidate
+            and os.path.isfile(candidate)
+            and os.access(candidate, os.X_OK)
+        ):
             return candidate
     try:
         import shutil

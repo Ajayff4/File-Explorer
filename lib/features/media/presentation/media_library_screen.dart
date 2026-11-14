@@ -167,13 +167,13 @@ class MediaLibraryScreen extends ConsumerWidget {
             ),
             _RepairRefreshButton(request: request),
             IconButton(
-              tooltip: viewMode == ExplorerViewMode.list
-                  ? 'Grid view'
-                  : 'List view',
-              onPressed: () => ref.read(mediaLibraryViewModeProvider.notifier).state =
-                  viewMode == ExplorerViewMode.list
-                      ? ExplorerViewMode.grid
-                      : ExplorerViewMode.list,
+              tooltip:
+                  viewMode == ExplorerViewMode.list ? 'Grid view' : 'List view',
+              onPressed: () =>
+                  ref.read(mediaLibraryViewModeProvider.notifier).state =
+                      viewMode == ExplorerViewMode.list
+                          ? ExplorerViewMode.grid
+                          : ExplorerViewMode.list,
               icon: Icon(
                 viewMode == ExplorerViewMode.list
                     ? Icons.grid_view_rounded
@@ -671,57 +671,56 @@ class _MediaFolderTile extends ConsumerWidget {
       padding: const EdgeInsets.fromLTRB(4, 6, 4, 2),
       child: Column(
         children: [
-              SizedBox(
-                height: 96,
-                child: Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    Positioned.fill(
-                      child: Center(
-                        child: kindIcon ??
-                            MediaThumbnail(
-                              entry: entry,
-                              fallback: fileIconForEntry(context, entry,
-                                  size: 96),
-                              dimension: 96,
-                            ),
-                      ),
-                    ),
-                    Positioned(
-                      top: -4,
-                      right: -4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 6, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: Theme.of(context).colorScheme.primary,
-                          borderRadius: BorderRadius.circular(10),
+          SizedBox(
+            height: 96,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned.fill(
+                  child: Center(
+                    child: kindIcon ??
+                        MediaThumbnail(
+                          entry: entry,
+                          fallback: fileIconForEntry(context, entry, size: 96),
+                          dimension: 96,
                         ),
-                        constraints:
-                            const BoxConstraints(minWidth: 20, minHeight: 20),
-                        child: Text(
-                          formatCount(group.count),
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.onPrimary,
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 6),
-              Text(
-                group.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                textAlign: TextAlign.center,
-                style: Theme.of(context).textTheme.bodySmall,
-              ),
-            ],
+                Positioned(
+                  top: -4,
+                  right: -4,
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    constraints:
+                        const BoxConstraints(minWidth: 20, minHeight: 20),
+                    child: Text(
+                      formatCount(group.count),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        color: Theme.of(context).colorScheme.onPrimary,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            group.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
       ),
     );
   }

@@ -106,8 +106,7 @@ class FtpController extends StateNotifier<FtpState> {
       passiveMode: passiveMode,
       acceptInvalidCert: acceptInvalidCert,
       sftpAuthType: sftpAuthType,
-      privateKeyPath:
-          privateKeyPath?.isEmpty ?? true ? null : privateKeyPath,
+      privateKeyPath: privateKeyPath?.isEmpty ?? true ? null : privateKeyPath,
       keyFormat: keyFormat,
       passphrase: passphrase?.isEmpty ?? true ? null : passphrase,
       createdAt: now,

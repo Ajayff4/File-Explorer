@@ -205,9 +205,8 @@ class HistoryBackupService {
       probe = AppDatabase(NativeDatabase(backup, logStatements: false));
       final snapshotTables = await _userTables(probe);
       if (!snapshotTables.contains('ftp_connection_rows')) return 0;
-      final rows = await probe
-          .customSelect('SELECT * FROM "ftp_connection_rows"')
-          .get();
+      final rows =
+          await probe.customSelect('SELECT * FROM "ftp_connection_rows"').get();
       if (rows.isEmpty) return 0;
       live = AppDatabase(NativeDatabase(local, logStatements: false));
       final existing = <String>{
@@ -257,8 +256,7 @@ class HistoryBackupService {
         username: Value(row.readNullable<String>('username') ?? ''),
         password: Value(row.readNullable<String>('password')),
         remotePath: Value(row.readNullable<String>('remotePath') ?? '/'),
-        passiveMode:
-            Value((row.readNullable<int>('passiveMode') ?? 1) != 0),
+        passiveMode: Value((row.readNullable<int>('passiveMode') ?? 1) != 0),
         acceptInvalidCert:
             Value((row.readNullable<int>('acceptInvalidCert') ?? 0) != 0),
         sftpAuthType: Value(
@@ -277,10 +275,8 @@ class HistoryBackupService {
           ),
         ),
         passphrase: Value(row.readNullable<String>('passphrase')),
-        createdAt:
-            row.readNullable<DateTime>('createdAt') ?? DateTime.now(),
-        updatedAt:
-            row.readNullable<DateTime>('updatedAt') ?? DateTime.now(),
+        createdAt: row.readNullable<DateTime>('createdAt') ?? DateTime.now(),
+        updatedAt: row.readNullable<DateTime>('updatedAt') ?? DateTime.now(),
       );
     } catch (_) {
       return null;
@@ -427,6 +423,7 @@ class HistoryBackupService {
       return false;
     }
   }
+
   static Future<List<String>> _userTables(GeneratedDatabase db) async {
     final rows = await db
         .customSelect(

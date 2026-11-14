@@ -150,8 +150,7 @@ class FtpConnection {
 
   /// True when this connection logs in with an SSH private key.
   bool get usesPrivateKey =>
-      protocol == FtpProtocol.sftp &&
-      sftpAuthType == SftpAuthType.privateKey;
+      protocol == FtpProtocol.sftp && sftpAuthType == SftpAuthType.privateKey;
 
   /// File name of the key for list tiles, null when no key set.
   String? get privateKeyFileName {

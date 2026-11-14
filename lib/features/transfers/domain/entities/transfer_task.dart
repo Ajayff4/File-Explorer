@@ -10,6 +10,7 @@ enum TransferOperation {
   decrypt,
   receive,
   send,
+  mergeVideos,
 }
 
 enum TransferTaskStatus {
@@ -174,6 +175,7 @@ extension TransferOperationLabels on TransferOperation {
       TransferOperation.decrypt => 'Decrypt',
       TransferOperation.receive => 'Receive',
       TransferOperation.send => 'Send',
+      TransferOperation.mergeVideos => 'Merge videos',
     };
   }
 
@@ -182,7 +184,8 @@ extension TransferOperationLabels on TransferOperation {
       TransferOperation.copy ||
       TransferOperation.move ||
       TransferOperation.rename ||
-      TransferOperation.receive =>
+      TransferOperation.receive ||
+      TransferOperation.mergeVideos =>
         true,
       TransferOperation.extractArchive ||
       TransferOperation.compressArchive ||

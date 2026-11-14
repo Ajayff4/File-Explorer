@@ -52,7 +52,8 @@ Future<Uint8List> generateQrPng({
 
   // For gradients we first paint the QR as a white mask so we can recolor it
   // with a gradient shader via a dstIn blend.
-  final baseColor = useGradient ? Colors.white : (foregroundColor ?? Colors.black);
+  final baseColor =
+      useGradient ? Colors.white : (foregroundColor ?? Colors.black);
   final qrImage = QrImage(qrCode);
   final matrixImage = await _renderQrMatrix(
     qrImage,
@@ -217,8 +218,7 @@ Future<ui.Image> _applyGradient(
 ) async {
   final recorder = ui.PictureRecorder();
   final canvas = Canvas(recorder);
-  final rect =
-      Rect.fromLTWH(0, 0, innerSize.toDouble(), innerSize.toDouble());
+  final rect = Rect.fromLTWH(0, 0, innerSize.toDouble(), innerSize.toDouble());
   final shader = LinearGradient(
     begin: _gradientBegin(direction),
     end: _gradientEnd(direction),

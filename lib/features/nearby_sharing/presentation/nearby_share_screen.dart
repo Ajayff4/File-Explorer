@@ -62,7 +62,8 @@ class _NearbyShareScreenState extends ConsumerState<NearbyShareScreen> {
             if (entity is File) {
               final rel = p.relative(entity.path, from: path);
               result.add(
-                _toOutgoingFile(entity.path, relativePath: p.join(baseName, rel)),
+                _toOutgoingFile(entity.path,
+                    relativePath: p.join(baseName, rel)),
               );
             }
           }
@@ -140,8 +141,8 @@ class _NearbyShareScreenState extends ConsumerState<NearbyShareScreen> {
                 onSend: (peer) => ref
                     .read(nearbySharingControllerProvider.notifier)
                     .sendToPeer(peer, _pendingFiles),
+              ),
       ),
-    ),
     );
   }
 
@@ -421,7 +422,7 @@ class _SendTab extends ConsumerWidget {
         ],
       ),
     );
-}
+  }
 }
 
 class _ReceiverAccordion extends StatefulWidget {
@@ -514,9 +515,8 @@ class _TransferTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final total = item.totalBytes ?? item.size;
-    final fraction = total > 0
-        ? (item.transferredBytes / total).clamp(0.0, 1.0)
-        : null;
+    final fraction =
+        total > 0 ? (item.transferredBytes / total).clamp(0.0, 1.0) : null;
     final scheme = Theme.of(context).colorScheme;
 
     return ListTile(
