@@ -91,7 +91,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Copy/move/rename/delete queue with `Paste here` picker.
 - ✅ Conflict choices: `Skip`, `Replace`, `Keep both`.
 - ✅ Persistent queue/history via Drift.
-- ✅ Video merger — select two or more videos, reorder clips, choose the output folder/name, and queue the merge. Compatible clips are concatenated losslessly via native `MediaExtractor`/`MediaMuxer` in both flavors; the `universal` flavor also re-encodes mismatched clips with the FFmpeg that ships in its downloader bundle (`standard` has no downloader/FFmpeg, so it keeps the lossless path only).
+- ✅ Video merger — select two or more videos, reorder clips, choose the output folder/name, and queue the merge. Compatible clips are concatenated losslessly via native `MediaExtractor`/`MediaMuxer` in both flavors; the `universal` flavor also re-encodes mismatched clips with the FFmpeg that ships in its media bundle (`standard` has no FFmpeg, so it keeps the lossless path only).
 - ✅ Post-transfer MediaStore rescan so new files appear, moved sources update.
 
 ### 🗑️ Recycle Bin
@@ -109,23 +109,32 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ `Encryptor` tool listing all `.ff4` files flat (list/grid, select-all, bulk decrypt).
 - ✅ Encrypt/decrypt run through the Transfer Station as queueable tasks with progress.
 
-### ⬇️ Universal Downloader
+### ⬇️ Downloader
+
+**Direct downloads (both flavors)**
+
+- ✅ Paste any `http://` or `https://` file link and save it into the chosen folder.
+- ✅ Queue with live progress/speed, retry, pause/resume (HTTP Range), cancel, and a concurrent-download limit.
+- ✅ Filenames from `Content-Disposition` (including RFC 5987), redirect paths, or the URL; concurrent same-name downloads get unique names.
+- ✅ Persistent history and download settings via Drift.
+- ✅ Finished files expose Move-to (transfer-backed), Open folder, and Browse.
+
+**Media downloads (`universal` only)**
 
 - ✅ Paste a YouTube/Instagram/Twitter/other media link and download as video or audio.
 - ✅ yt-dlp bundled into the APK via Chaquopy (CPython 3.12, 64-bit ABIs).
 - ✅ Static pure-LGPL FFmpeg ships as `jniLibs/<abi>/libffmpeg.so` and executes from `nativeLibraryDir` (Android 10+ blocks `exec()` in the writable app home); used for video+audio merging and the video merger's re-encode fallback.
-- ✅ Queue with live progress/speed, retry, cancel, and a concurrent-download limit.
-- ✅ Persistent history and download settings via Drift.
-- ✅ Finished files expose Move-to (transfer-backed), Open folder, and Browse.
+- ✅ Quality presets, audio format, playlists, and media metadata resolution.
 - ✅ Cookies import for login-walled sites (e.g. Instagram) — import a Netscape
   `cookies.txt` in the Download settings card; it is stored app-private and
   passed to yt-dlp. Sites that need a login session must be re-exported when
   the session goes stale.
 - See `docs/DOWNLOADER.md` for the architecture.
-- ⚠️ **Flavor gated:** built only into the `universal` flavor. The `standard`
-  (Google Play) flavor omits it entirely — no `yt-dlp`/Python/`ffmpeg`/libchaquopy,
-  no `download_task_rows` table, no `…/downloader` channel. See
-  [Build commands](#-build-commands).
+- ⚠️ **Flavor gated:** the media engine is built only into `universal`. The
+  `standard` (Google Play) build keeps the direct HTTP downloader but omits the
+  media engine entirely — no `yt-dlp`/Python/`ffmpeg`/libchaquopy and no
+  `…/downloader` channel; the Media mode, cookies, and engine-update UI are
+  hidden. See [Build commands](#-build-commands).
 
 ### 🔳 QR Scanner & Generator
 
@@ -365,31 +374,31 @@ considered functional.
 
 ## 🔨 Build commands
 
-The app ships two Android **flavors** so the Universal Downloader (Chaquopy/Python/
-`ffmpeg`/`yt-dlp`) can be excluded from the Google Play build:
+The app ships two Android **flavors**: `standard` keeps the Play-safe direct HTTP
+downloader but excludes the media engine (Chaquopy/Python/`ffmpeg`/`yt-dlp`):
 
-| Flavor | Target | Universal Downloader |
+| Flavor | Target | Downloader |
 | --- | --- | --- |
-| `universal` | Sideload / F-Droid / GitHub | ✅ included |
-| `standard` | Google Play | ❌ omitted (100% downloader-free) |
+| `universal` | Sideload / F-Droid / GitHub | ✅ direct HTTP + media engine |
+| `standard` | Google Play | ✅ direct HTTP only; no media engine |
 
 ```bash
-# Full app (downloader included)
+# Full app (direct + media downloads)
 flutter build apk --flavor universal --dart-define=ENABLE_DOWNLOADER=true
 
-# Play Store build (no downloader)
+# Play Store build (direct HTTP; media engine disabled)
 flutter build apk --flavor standard --dart-define=ENABLE_DOWNLOADER=false
 
 # App bundle for Play
 flutter build appbundle --flavor standard --dart-define=ENABLE_DOWNLOADER=false
 ```
 
-> The `ENABLE_DOWNLOADER` flag is compile-time (`const bool.fromEnvironment`), so the
-> downloader graph is tree-shaken out of `standard`. The Chaquopy Gradle plugin is skipped
-> entirely for standard-only builds, and only the `universal` flavor configures a Python
-> version + `pip install yt-dlp`, so the `standard` APK ships with no
-> Python/yt-dlp/libchaquopy/FFmpeg. See `docs/PLAY_STORE_FLAVORS.md` for the full
-> rationale and the trace-verification steps.
+> The `ENABLE_DOWNLOADER` flag is compile-time (`const bool.fromEnvironment`) and now
+> gates only the **media engine** (`enableMediaDownloader`). The direct HTTP downloader,
+> queue, history, and downloader screens ship in both flavors. The Chaquopy Gradle plugin
+> is skipped for standard-only builds, and only `universal` configures a Python version +
+> `pip install yt-dlp`, so `standard` ships with no Python/yt-dlp/libchaquopy/FFmpeg. See
+> `docs/PLAY_STORE_FLAVORS.md` for the rationale and trace-verification steps.
 
 - **Android debug APK** — `flutter build apk --debug`
 - **Android release APK** — `flutter build apk --release`
@@ -469,7 +478,7 @@ settings, and future tools can grow without turning `lib/` into one large shared
 - `CHANGELOG.md` — chronological progress log.
 - `ROADMAP.md` — planned work and status per feature.
 - `docs/ROUTING.md` — navigation model (added on real-device routing work).
-- `docs/DOWNLOADER.md` — Universal Downloader architecture (Chaquopy + yt-dlp).
+- `docs/DOWNLOADER.md` — Downloader architecture (shared direct HTTP + universal media engine).
 - `docs/MULTI_WINDOW_DESIGN.md` — in-app multi-window design (per-window `GoRouter` + `ProviderContainer`, `WindowHost`, thumbnail switcher).
 - `docs/MEDIA_STORE_IMPLEMENTATION.md` — MediaStore integration strategy across the app.
 - `docs/NATIVE_ARCHIVES.md` — native archive handling.

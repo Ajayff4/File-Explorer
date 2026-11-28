@@ -1,10 +1,14 @@
 enum DownloadMediaType {
   video('Video'),
-  audio('Audio');
+  audio('Audio'),
+  file('File');
 
   const DownloadMediaType(this.label);
 
   final String label;
+
+  /// Media types handled by the yt-dlp engine.
+  static const mediaTypes = [video, audio];
 }
 
 enum DownloadQuality {

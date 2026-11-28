@@ -75,7 +75,7 @@ fun setupVideoMergerBridge(activity: MainActivity, flutterEngine: FlutterEngine)
                 val sourcePaths = call.argument<List<String>>("sourcePaths")
                 val outputPath = call.argument<String>("outputPath")
                 val allowFallback =
-                    call.argument<Boolean>("allowFfmpegFallback") ?: true
+                    call.argument<Boolean>("allowReencodeFallback") ?: true
                 if (id.isNullOrBlank() ||
                     sourcePaths == null ||
                     sourcePaths.size < 2 ||
@@ -258,7 +258,7 @@ private fun mergeVideos(
         } catch (error: MergeCancelledException) {
             throw error
         } catch (error: Throwable) {
-            if (!allowFallback || !FfmpegVideoMerger.isAvailable(context)) {
+            if (!allowFallback || !ReencodeVideoMerger.isAvailable(context)) {
                 if (error is MergeIncompatibleException) {
                     throw error
                 }
@@ -277,7 +277,7 @@ private fun mergeVideos(
                 sourcePaths.first(),
                 true,
             )
-            FfmpegVideoMerger.merge(
+            ReencodeVideoMerger.merge(
                 context = context,
                 job = job,
                 sourcePaths = sourcePaths,

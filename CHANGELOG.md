@@ -2,6 +2,62 @@
 
 Progress log for the Flutter application.
 
+## 2026-11-15
+
+### Added
+- **Direct HTTP downloader in both flavors** (`http_direct_download_engine.dart`,
+  `routing_download_engine.dart`): paste any `http(s)://` file URL into the
+  Downloader and stream it to disk through the existing queue/history. Supports
+  live progress/speed, pause/resume with a `Range` request, cancel with partial
+  file cleanup, retry, concurrency limits, redirects, `Content-Disposition` and
+  RFC 5987 filenames, redirect-path fallback, and unique filenames for concurrent
+  same-name downloads.
+- **Downloader entry points in `standard`**: Home tile/tool/menu, Core Features,
+  `/downloader`, and `/downloader/browse` are now available in both flavors. The
+  direct-file flow is shared; the Media mode toggle, cookies row, and media
+  engine updater remain `universal`-only.
+- Android cleartext HTTP is enabled (`usesCleartextTraffic="true"`) so plain
+  `http://` download links work.
+
+### Changed
+- The compile-time `ENABLE_DOWNLOADER` define now gates only the media engine.
+  `flavor_config.dart` exposes `enableMediaDownloader` and the downloader engine
+  factory builds `RoutingDownloadEngine(direct: HttpDirectDownloadEngine(),
+  media: enableMediaDownloader ? PlatformMediaDownloadEngine() : null)`.
+- Renamed the media engine internals to generic symbols so `standard` builds
+  carry no media-downloader names: `ChaquopyDownloadEngine` →
+  `PlatformMediaDownloadEngine`, `YtDlpUpdateInfo`/`YtDlpApplyResult` →
+  `MediaEngineUpdateInfo`/`MediaEngineApplyResult`, and the separate
+  `MediaDownloadEngine` interface. The re-encode fallback protocol/classes were
+  renamed to `allowReencodeFallback`/`ReencodeVideoMerger`.
+- `DownloadMediaType.file` was added (stored as enum index `2`, no Drift schema
+  migration needed); `mediaTypes` lists only video/audio for the Media UI.
+- `DownloaderScreen` gained a Direct file / Media mode choice in `universal`;
+  file tasks show a neutral subtitle and hide quality/audio/playlist controls.
+
+### Fixed
+- Direct downloads no longer trust a decompressed body's `Content-Length` when
+  the response is content-encoded, discard aborted bodies without draining the
+  full payload, and release filename reservations on completion/cancel/failure.
+  Reusing a task id immediately after cancel no longer drops the replacement
+  run's engine state.
+
+### Verified
+- `flutter analyze`: clean except the pre-existing info-level doc-comment lint
+  in `lib/shared/config/storage_config.dart`.
+- `flutter test`: 293 pass, 2 skipped, 1 pre-existing unrelated failure
+  (`nearby_share_screen_test` asserts a stale "Nearby Share" title).
+- `flutter build apk --debug --flavor standard --dart-define=ENABLE_DOWNLOADER=false`
+  and `--flavor universal`: both succeed.
+- Release `standard` build inspected: no `libffmpeg.so`, no Python/Chaquopy
+  libraries or strings, no `yt-dlp`/media-engine strings, no `…/downloader`
+  channel. `omx.ffmpeg.` (ExoPlayer codec name) and
+  `PROVIDER_GOOGLE_YOUTUBE` (ML Kit barcode) remain from dependencies; the
+  direct downloader UI/DB is intentionally present.
+- **Untested on device:** no Android device was connected this session. Direct
+  downloads, pause/resume, filename handling, and the standard/universal UI
+  split still need a device pass.
+
 ## 2026-11-14
 
 ### Added
@@ -12,7 +68,7 @@ Progress log for the Flutter application.
   audio formats and concatenates samples without re-encoding. When clips are
   incompatible, the `universal` flavor falls back to the LGPL FFmpeg that ships
   with its downloader bundle (MPEG-4/AAC, letterboxed to the first clip's
-  size); `standard` has no downloader/FFmpeg by design, so it keeps the
+  size); `standard` has no media engine/FFmpeg by design, so it keeps the
   lossless path only and reports the incompatibility. Merges stream
   progress, can be cancelled, persist in transfer history, and rescan the
   output with MediaStore.

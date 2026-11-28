@@ -30,10 +30,9 @@ class DownloadTaskRows extends Table {
   Set<Column<Object>> get primaryKey => {id};
 }
 
-/// Feature-local database for the Universal Downloader. Kept out of the shared
-/// [AppDatabase] so that, in the `standard` (Play Store) flavor, the entire
-/// downloader graph — including this table, its `download_task_rows` name, and
-/// its column names — is tree-shaken and leaves no trace.
+/// Feature-local database for the Downloader. Kept out of the shared
+/// [AppDatabase] so its `download_task_rows` schema stays feature-owned while
+/// still participating in history backup through the registered backend.
 @DriftDatabase(tables: [DownloadTaskRows])
 class DownloaderDatabase extends _$DownloaderDatabase {
   DownloaderDatabase(super.executor);

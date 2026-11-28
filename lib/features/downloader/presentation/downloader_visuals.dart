@@ -5,6 +5,7 @@ IconData iconForDownloadMediaType(DownloadMediaType type) {
   return switch (type) {
     DownloadMediaType.video => Icons.movie_outlined,
     DownloadMediaType.audio => Icons.music_note_outlined,
+    DownloadMediaType.file => Icons.insert_drive_file_outlined,
   };
 }
 

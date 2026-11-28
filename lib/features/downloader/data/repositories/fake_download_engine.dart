@@ -2,10 +2,11 @@ import 'dart:async';
 
 import 'package:file_explorer/features/downloader/domain/entities/download_task.dart';
 import 'package:file_explorer/features/downloader/domain/repositories/download_engine.dart';
+import 'package:file_explorer/features/downloader/domain/repositories/media_download_engine.dart';
 
 /// Test/stand-in engine that streams synthetic progress and completes
 /// without touching the network.
-class FakeDownloadEngine implements DownloadEngine {
+class FakeDownloadEngine implements MediaDownloadEngine {
   final StreamController<DownloaderEvent> _controller =
       StreamController<DownloaderEvent>.broadcast(sync: true);
 
@@ -136,8 +137,8 @@ class FakeDownloadEngine implements DownloadEngine {
   }
 
   @override
-  Future<YtDlpUpdateInfo> checkUpdate() async {
-    return const YtDlpUpdateInfo(
+  Future<MediaEngineUpdateInfo> checkUpdate() async {
+    return const MediaEngineUpdateInfo(
       currentVersion: '0.0.0-fake',
       latestVersion: '0.0.0-fake',
       updateAvailable: false,
@@ -145,8 +146,8 @@ class FakeDownloadEngine implements DownloadEngine {
   }
 
   @override
-  Future<YtDlpApplyResult> applyUpdate() async {
-    return const YtDlpApplyResult(
+  Future<MediaEngineApplyResult> applyUpdate() async {
+    return const MediaEngineApplyResult(
       applied: false,
       version: '0.0.0-fake',
       message: 'No update available',

@@ -1,11 +1,15 @@
-/// Compile-time flag controlling whether the Universal Downloader is built in.
+/// Compile-time flag controlling whether the yt-dlp media downloader is built
+/// in.
 ///
-/// Evaluated at compile time (not runtime) so the entire downloader graph —
-/// screens, controller, engine, Python bridge strings, and the
-/// `download_task_rows` database table — is tree-shaken out of a `standard`
-/// build and leaves no code or string traces in the shipped artifact.
+/// The general HTTP/HTTPS file downloader is always available. This flag only
+/// gates yt-dlp-specific media resolution, quality/audio options, cookies, the
+/// updater, and the Chaquopy/Python engine, which are compiled into the
+/// `universal` flavor.
 ///
-/// Set via `--dart-define=ENABLE_DOWNLOADER=false` for the Play Store build
-/// (the `standard` flavor). Defaults to `true` for the `universal` build.
-const bool enableDownloader =
+/// Evaluated at compile time (not runtime) so every
+/// `if (enableMediaDownloader)` branch is dead under
+/// `--dart-define=ENABLE_DOWNLOADER=false` and the compiler can discard the
+/// yt-dlp/Python graph, leaving no code or string traces in the shipped
+/// `standard` artifact.
+const bool enableMediaDownloader =
     bool.fromEnvironment('ENABLE_DOWNLOADER', defaultValue: true);

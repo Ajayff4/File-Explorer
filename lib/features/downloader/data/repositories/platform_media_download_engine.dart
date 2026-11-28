@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:file_explorer/features/downloader/domain/entities/download_task.dart';
 import 'package:file_explorer/features/downloader/domain/repositories/download_engine.dart';
+import 'package:file_explorer/features/downloader/domain/repositories/media_download_engine.dart';
 import 'package:flutter/services.dart';
 
 /// Android-only download engine backed by a Chaquopy Python runtime running
@@ -9,8 +10,8 @@ import 'package:flutter/services.dart';
 ///
 /// Progress is streamed from Python through an EventChannel; lifecycle and
 /// control calls go through a MethodChannel.
-class ChaquopyDownloadEngine implements DownloadEngine {
-  ChaquopyDownloadEngine({
+class PlatformMediaDownloadEngine implements MediaDownloadEngine {
+  PlatformMediaDownloadEngine({
     MethodChannel methodChannel = const MethodChannel(
       'com.ajayff4.fileexplorer/downloader',
     ),
@@ -107,13 +108,13 @@ class ChaquopyDownloadEngine implements DownloadEngine {
   }
 
   @override
-  Future<YtDlpUpdateInfo> checkUpdate() async {
+  Future<MediaEngineUpdateInfo> checkUpdate() async {
     final payload = await _methodChannel.invokeMapMethod<Object?, Object?>(
           'check_update',
         ) ??
         const <Object?, Object?>{};
 
-    return YtDlpUpdateInfo(
+    return MediaEngineUpdateInfo(
       currentVersion: payload['currentVersion']?.toString() ?? '',
       latestVersion: payload['latestVersion']?.toString() ?? '',
       updateAvailable: payload['updateAvailable'] == true,
@@ -122,13 +123,13 @@ class ChaquopyDownloadEngine implements DownloadEngine {
   }
 
   @override
-  Future<YtDlpApplyResult> applyUpdate() async {
+  Future<MediaEngineApplyResult> applyUpdate() async {
     final payload = await _methodChannel.invokeMapMethod<Object?, Object?>(
           'apply_update',
         ) ??
         const <Object?, Object?>{};
 
-    return YtDlpApplyResult(
+    return MediaEngineApplyResult(
       applied: payload['applied'] == true,
       version: payload['version']?.toString() ?? '',
       message: payload['message']?.toString(),

@@ -2,11 +2,12 @@ import 'dart:io';
 
 import 'package:file_explorer/features/downloader/data/repositories/download_engine_provider.dart';
 import 'package:file_explorer/features/downloader/domain/entities/download_task.dart';
-import 'package:file_explorer/features/downloader/domain/repositories/download_engine.dart';
+import 'package:file_explorer/features/downloader/domain/repositories/media_download_engine.dart';
 import 'package:file_explorer/features/downloader/presentation/controllers/downloader_controller.dart';
 import 'package:file_explorer/features/downloader/presentation/downloader_visuals.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
 import 'package:file_explorer/features/transfers/presentation/controllers/transfer_controller.dart';
+import 'package:file_explorer/shared/config/flavor_config.dart';
 import 'package:file_explorer/shared/formatters/byte_format.dart';
 import 'package:file_explorer/app/theme/glass.dart';
 import 'package:file_explorer/shared/widgets/file_picker_sheet.dart';
@@ -15,6 +16,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+
+enum _DownloadEntryMode { file, media }
 
 class DownloaderScreen extends ConsumerStatefulWidget {
   const DownloaderScreen({super.key});
@@ -30,6 +33,9 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
   DownloadQuality _quality = DownloadQuality.auto;
   DownloadAudioFormat _audioFormat = DownloadAudioFormat.original;
   bool _playlist = false;
+  _DownloadEntryMode _mode = enableMediaDownloader
+      ? _DownloadEntryMode.media
+      : _DownloadEntryMode.file;
 
   @override
   void dispose() {
@@ -45,7 +51,9 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     }
     ref.read(downloaderControllerProvider.notifier).enqueue(
           url: url,
-          mediaType: _mediaType,
+          mediaType: _mode == _DownloadEntryMode.file
+              ? DownloadMediaType.file
+              : _mediaType,
           quality: _quality,
           audioFormat: _audioFormat,
           playlist: _playlist,
@@ -64,13 +72,16 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
     _urlFocusNode.requestFocus();
   }
 
-  Future<void> _showYtDlpUpdateSheet() async {
+  Future<void> _showMediaEngineUpdateSheet() async {
     final engine = ref.read(downloadEngineProvider);
+    if (engine is! MediaDownloadEngine) {
+      return;
+    }
     await showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      builder: (context) => _YtDlpUpdateSheet(engine: engine),
+      builder: (context) => _MediaEngineUpdateSheet(engine: engine),
     );
   }
 
@@ -82,13 +93,14 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Universal Downloader'),
+        title: const Text('Downloader'),
         actions: [
-          IconButton(
-            tooltip: 'yt-dlp update',
-            onPressed: _showYtDlpUpdateSheet,
-            icon: const Icon(Icons.system_update_alt_rounded),
-          ),
+          if (enableMediaDownloader)
+            IconButton(
+              tooltip: 'Media engine update',
+              onPressed: _showMediaEngineUpdateSheet,
+              icon: const Icon(Icons.system_update_alt_rounded),
+            ),
           if (state.finishedTasks.isNotEmpty)
             IconButton(
               tooltip: 'Clear finished',
@@ -107,7 +119,9 @@ class _DownloaderScreenState extends ConsumerState<DownloaderScreen> {
             quality: _quality,
             audioFormat: _audioFormat,
             playlist: _playlist,
+            mode: _mode,
             onUrlChanged: (_) => setState(() {}),
+            onModeChanged: (value) => setState(() => _mode = value),
             onMediaTypeChanged: (value) => setState(() => _mediaType = value),
             onQualityChanged: (value) => setState(() => _quality = value),
             onAudioFormatChanged: (value) =>
@@ -158,7 +172,9 @@ class _UrlEntryCard extends StatelessWidget {
     required this.quality,
     required this.audioFormat,
     required this.playlist,
+    required this.mode,
     required this.onUrlChanged,
+    required this.onModeChanged,
     required this.onMediaTypeChanged,
     required this.onQualityChanged,
     required this.onAudioFormatChanged,
@@ -173,7 +189,9 @@ class _UrlEntryCard extends StatelessWidget {
   final DownloadQuality quality;
   final DownloadAudioFormat audioFormat;
   final bool playlist;
+  final _DownloadEntryMode mode;
   final ValueChanged<String> onUrlChanged;
+  final ValueChanged<_DownloadEntryMode> onModeChanged;
   final ValueChanged<DownloadMediaType> onMediaTypeChanged;
   final ValueChanged<DownloadQuality> onQualityChanged;
   final ValueChanged<DownloadAudioFormat> onAudioFormatChanged;
@@ -183,6 +201,16 @@ class _UrlEntryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isFile = mode == _DownloadEntryMode.file;
+    final hintText = enableMediaDownloader
+        ? (isFile
+            ? 'https://example.com/file.zip'
+            : 'https://example.com/video')
+        : 'https://example.com/file.zip';
+    final titleText = enableMediaDownloader
+        ? (isFile ? 'Paste a file link' : 'Paste a media link')
+        : 'Paste a file link';
+
     return GlassCard(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -190,9 +218,28 @@ class _UrlEntryCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Paste a media link',
+              titleText,
               style: Theme.of(context).textTheme.titleMedium,
             ),
+            if (enableMediaDownloader) ...[
+              const SizedBox(height: 10),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  ChoiceChip(
+                    label: const Text('Direct file'),
+                    selected: isFile,
+                    onSelected: (_) => onModeChanged(_DownloadEntryMode.file),
+                  ),
+                  ChoiceChip(
+                    label: const Text('Media'),
+                    selected: !isFile,
+                    onSelected: (_) => onModeChanged(_DownloadEntryMode.media),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 12),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -205,9 +252,9 @@ class _UrlEntryCard extends StatelessWidget {
                     textInputAction: TextInputAction.done,
                     onChanged: onUrlChanged,
                     onSubmitted: (_) => onAdd?.call(),
-                    decoration: const InputDecoration(
-                      hintText: 'https://youtube.com/...',
-                      border: OutlineInputBorder(),
+                    decoration: InputDecoration(
+                      hintText: hintText,
+                      border: const OutlineInputBorder(),
                       isDense: true,
                     ),
                   ),
@@ -220,65 +267,67 @@ class _UrlEntryCard extends StatelessWidget {
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              children: [
-                for (final type in DownloadMediaType.values)
-                  ChoiceChip(
-                    label: Text(type.label),
-                    selected: mediaType == type,
-                    onSelected: (_) => onMediaTypeChanged(type),
+            if (enableMediaDownloader && !isFile) ...[
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  for (final type in DownloadMediaType.mediaTypes)
+                    ChoiceChip(
+                      label: Text(type.label),
+                      selected: mediaType == type,
+                      onSelected: (_) => onMediaTypeChanged(type),
+                    ),
+                  FilterChip(
+                    avatar: const Icon(Icons.playlist_play_rounded, size: 18),
+                    label: const Text('Playlist'),
+                    selected: playlist,
+                    onSelected: onPlaylistChanged,
                   ),
-                FilterChip(
-                  avatar: const Icon(Icons.playlist_play_rounded, size: 18),
-                  label: const Text('Playlist'),
-                  selected: playlist,
-                  onSelected: onPlaylistChanged,
+                ],
+              ),
+              if (mediaType == DownloadMediaType.audio) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Audio format',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final f in DownloadAudioFormat.values)
+                      ChoiceChip(
+                        label: Text(f.label),
+                        selected: audioFormat == f,
+                        onSelected: (_) => onAudioFormatChanged(f),
+                      ),
+                  ],
                 ),
               ],
-            ),
-            if (mediaType == DownloadMediaType.audio) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Audio format',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final f in DownloadAudioFormat.values)
-                    ChoiceChip(
-                      label: Text(f.label),
-                      selected: audioFormat == f,
-                      onSelected: (_) => onAudioFormatChanged(f),
-                    ),
-                ],
-              ),
-            ],
-            if (mediaType == DownloadMediaType.video) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Quality',
-                style: Theme.of(context).textTheme.labelMedium,
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final q in DownloadQuality.values)
-                    ChoiceChip(
-                      label: Text(q.label),
-                      selected: quality == q,
-                      onSelected: (_) => onQualityChanged(q),
-                    ),
-                ],
-              ),
+              if (mediaType == DownloadMediaType.video) ...[
+                const SizedBox(height: 8),
+                Text(
+                  'Quality',
+                  style: Theme.of(context).textTheme.labelMedium,
+                ),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final q in DownloadQuality.values)
+                      ChoiceChip(
+                        label: Text(q.label),
+                        selected: quality == q,
+                        onSelected: (_) => onQualityChanged(q),
+                      ),
+                  ],
+                ),
+              ],
             ],
             const SizedBox(height: 12),
             Align(
@@ -389,29 +438,30 @@ class _DownloaderSettingsCard extends ConsumerWidget {
                 child: const Text('Change'),
               ),
             ),
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              dense: true,
-              leading: GlassIconChip(
-                  icon: Icons.cookie_rounded,
-                  color: Theme.of(context).colorScheme.primary,
-                  size: 44),
-              title: const Text('Cookies'),
-              subtitle: Text(
-                state.hasCookies
-                    ? 'Using imported cookies'
-                    : 'Needed for login-walled sites (e.g. Instagram)',
+            if (enableMediaDownloader)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                leading: GlassIconChip(
+                    icon: Icons.cookie_rounded,
+                    color: Theme.of(context).colorScheme.primary,
+                    size: 44),
+                title: const Text('Cookies'),
+                subtitle: Text(
+                  state.hasCookies
+                      ? 'Using imported cookies'
+                      : 'Needed for login-walled media sites',
+                ),
+                trailing: state.hasCookies
+                    ? TextButton(
+                        onPressed: () => controller.clearCookies(),
+                        child: const Text('Clear'),
+                      )
+                    : TextButton(
+                        onPressed: () => _importCookies(context, ref),
+                        child: const Text('Import'),
+                      ),
               ),
-              trailing: state.hasCookies
-                  ? TextButton(
-                      onPressed: () => controller.clearCookies(),
-                      child: const Text('Clear'),
-                    )
-                  : TextButton(
-                      onPressed: () => _importCookies(context, ref),
-                      child: const Text('Import'),
-                    ),
-            ),
           ],
         ),
       ),
@@ -765,12 +815,16 @@ class _DownloadTaskCard extends ConsumerWidget {
     final progress = task.progress;
     final speed = progress.speedBytesPerSecond;
     final details = <String>[
-      task.mediaType.label,
-      if (task.mediaType == DownloadMediaType.video) task.quality.label,
-      if (task.playlist) 'Playlist',
-      if (task.mediaType == DownloadMediaType.audio &&
-          task.audioFormat == DownloadAudioFormat.mp3)
-        'MP3',
+      if (task.mediaType == DownloadMediaType.file)
+        'File'
+      else if (enableMediaDownloader) ...[
+        task.mediaType.label,
+        if (task.mediaType == DownloadMediaType.video) task.quality.label,
+        if (task.playlist) 'Playlist',
+        if (task.mediaType == DownloadMediaType.audio &&
+            task.audioFormat == DownloadAudioFormat.mp3)
+          'MP3',
+      ],
       task.status.label,
     ];
     if (speed > 0) {
@@ -1051,7 +1105,9 @@ class _EmptyDownloaderQueue extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           Text(
-            'Paste a YouTube, Instagram, Twitter, or other video link above.',
+            enableMediaDownloader
+                ? 'Paste a media or direct file link above.'
+                : 'Paste a direct file link above.',
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
                   color: scheme.onSurfaceVariant,
@@ -1063,18 +1119,20 @@ class _EmptyDownloaderQueue extends StatelessWidget {
   }
 }
 
-class _YtDlpUpdateSheet extends ConsumerStatefulWidget {
-  const _YtDlpUpdateSheet({required this.engine});
+class _MediaEngineUpdateSheet extends ConsumerStatefulWidget {
+  const _MediaEngineUpdateSheet({required this.engine});
 
-  final DownloadEngine engine;
+  final MediaDownloadEngine engine;
 
   @override
-  ConsumerState<_YtDlpUpdateSheet> createState() => _YtDlpUpdateSheetState();
+  ConsumerState<_MediaEngineUpdateSheet> createState() =>
+      _MediaEngineUpdateSheetState();
 }
 
-class _YtDlpUpdateSheetState extends ConsumerState<_YtDlpUpdateSheet> {
-  YtDlpUpdateInfo? _info;
-  YtDlpApplyResult? _applyResult;
+class _MediaEngineUpdateSheetState
+    extends ConsumerState<_MediaEngineUpdateSheet> {
+  MediaEngineUpdateInfo? _info;
+  MediaEngineApplyResult? _applyResult;
   bool _checking = true;
   bool _applying = false;
 
@@ -1110,7 +1168,7 @@ class _YtDlpUpdateSheetState extends ConsumerState<_YtDlpUpdateSheet> {
       _applyResult = result;
       _applying = false;
       if (result.applied && _info != null) {
-        _info = YtDlpUpdateInfo(
+        _info = MediaEngineUpdateInfo(
           currentVersion: result.version,
           latestVersion: _info!.latestVersion,
           updateAvailable: false,
@@ -1135,7 +1193,7 @@ class _YtDlpUpdateSheetState extends ConsumerState<_YtDlpUpdateSheet> {
                     color: theme.colorScheme.primary),
                 const SizedBox(width: 12),
                 Text(
-                  'yt-dlp engine',
+                  'Media engine',
                   style: theme.textTheme.titleLarge,
                 ),
               ],

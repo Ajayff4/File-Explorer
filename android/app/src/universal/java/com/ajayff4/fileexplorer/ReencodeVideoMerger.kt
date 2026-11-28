@@ -12,7 +12,7 @@ import java.util.Locale
 // binary used by the downloader. This fallback re-encodes clips that the
 // native MediaMuxer track-copy path cannot concatenate (different codecs,
 // resolutions, or audio layouts). The standard flavor ships a no-op object.
-internal object FfmpegVideoMerger {
+internal object ReencodeVideoMerger {
     fun isAvailable(context: Context): Boolean {
         return resolveBinary(context) != null
     }
@@ -191,7 +191,7 @@ internal object FfmpegVideoMerger {
                     errorText.toString().trim()
                 }
                 android.util.Log.e(
-                    "FfmpegVideoMerger",
+                    "ReencodeVideoMerger",
                     "ffmpeg failed ($exitCode):\n$fullDetail",
                 )
                 tempOutput.delete()

@@ -85,7 +85,7 @@ class VideoMergerPlatform {
     required List<String> sourcePaths,
     required String outputPath,
     required void Function(VideoMergeProgress progress) onProgress,
-    bool allowFfmpegFallback = true,
+    bool allowReencodeFallback = true,
   }) async {
     final subscription = events.listen((progress) {
       if (progress.taskId == taskId) {
@@ -100,7 +100,7 @@ class VideoMergerPlatform {
               'id': taskId,
               'sourcePaths': sourcePaths,
               'outputPath': outputPath,
-              'allowFfmpegFallback': allowFfmpegFallback,
+              'allowReencodeFallback': allowReencodeFallback,
             },
           ) ??
           const <Object?, Object?>{};

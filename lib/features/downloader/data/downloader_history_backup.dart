@@ -4,8 +4,8 @@ import 'package:file_explorer/features/history_backup/data/history_backup_servic
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 /// Snapshot filename for the feature-local downloader database.
-/// Owned here (not in shared constants) so `standard` builds keep zero
-/// downloader traces, including plain strings.
+/// Owned here (not in shared constants) so shared backup code stays
+/// independent of the downloader feature.
 const String kDownloaderBackupFileName = 'downloader.sqlite';
 
 /// Downloader side of the history backup. Registered into

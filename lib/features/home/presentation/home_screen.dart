@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:file_explorer/app/router/app_router.dart';
 import 'package:file_explorer/features/downloader/presentation/controllers/downloader_controller.dart';
 import 'package:file_explorer/features/wallpaper/data/wallpaper_service.dart';
-import 'package:file_explorer/shared/config/flavor_config.dart';
 import 'package:file_explorer/features/explorer/domain/entities/file_system_entry.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/file_entry_visuals.dart';
 import 'package:file_explorer/features/explorer/presentation/controllers/explorer_controller.dart';
@@ -33,8 +32,7 @@ class HomeScreen extends ConsumerWidget {
     final recentsState = ref.watch(recentsControllerProvider);
     final settings = ref.watch(settingsControllerProvider).settings;
     final transferState = ref.watch(transferControllerProvider);
-    final downloaderState =
-        enableDownloader ? ref.watch(downloaderControllerProvider) : null;
+    final downloaderState = ref.watch(downloaderControllerProvider);
     final summary = explorerState.summary.value;
     final visibleRecents = settings.showFoldersOnlyInHistory
         ? recentsState.locations.where((recent) => recent.isFolder).toList()
@@ -82,18 +80,17 @@ class HomeScreen extends ConsumerWidget {
                               context.go(AppRoutes.transfers);
                             },
                           ),
-                          if (enableDownloader)
-                            ListTile(
-                              leading: GlassIconChip(
-                                  icon: Icons.download_rounded,
-                                  color: Theme.of(context).colorScheme.primary,
-                                  size: 40),
-                              title: const Text('Universal Downloader'),
-                              onTap: () {
-                                Navigator.of(sheetContext).pop();
-                                context.go('/downloader');
-                              },
-                            ),
+                          ListTile(
+                            leading: GlassIconChip(
+                                icon: Icons.download_rounded,
+                                color: Theme.of(context).colorScheme.primary,
+                                size: 40),
+                            title: const Text('Downloader'),
+                            onTap: () {
+                              Navigator.of(sheetContext).pop();
+                              context.go('/downloader');
+                            },
+                          ),
                           ListTile(
                             leading: GlassIconChip(
                                 icon: Icons.hexagon_rounded,
@@ -137,7 +134,7 @@ class HomeScreen extends ConsumerWidget {
               const SizedBox(height: 16),
               const _CoreFeaturesTile(),
               const SizedBox(height: 16),
-              if (enableDownloader) _DownloaderTile(state: downloaderState!),
+              _DownloaderTile(state: downloaderState),
               if (settings.showTransferStation) ...[
                 const SizedBox(height: 16),
                 _TransferStationTile(state: transferState),
@@ -226,7 +223,7 @@ class _DownloaderTile extends StatelessWidget {
             icon: Icons.download_rounded,
             color: Theme.of(context).colorScheme.primary,
             size: 44),
-        title: const Text('Universal Downloader'),
+        title: const Text('Downloader'),
         subtitle: Text(summary),
         trailing: const Icon(Icons.chevron_right_rounded),
         onTap: () => context.go('/downloader'),
@@ -500,13 +497,12 @@ class _ToolsSection extends ConsumerWidget {
         color: const Color(0xFF8D6E63),
         onTap: () => context.push(AppRoutes.media(MediaLibraryKind.archives)),
       ),
-      if (enableDownloader)
-        _Tool(
-          icon: Icons.download_rounded,
-          label: 'Downloader',
-          color: const Color(0xFFD81B60),
-          onTap: () => context.push('/downloader'),
-        ),
+      _Tool(
+        icon: Icons.download_rounded,
+        label: 'Downloader',
+        color: const Color(0xFFD81B60),
+        onTap: () => context.push('/downloader'),
+      ),
       _Tool(
         icon: Icons.pie_chart_rounded,
         label: 'Analyzer',

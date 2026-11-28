@@ -13,12 +13,9 @@ import 'package:path_provider/path_provider.dart';
 /// Downloader-side backup operations, implemented inside the downloader
 /// feature and registered at runtime.
 ///
-/// Shared backup code must NEVER statically reference downloader types —
-/// even references inside `if (enableDownloader)` guards pin the downloader
-/// graph in `standard` builds (verified by string inspection of the release
-/// binary), while collection-if/ternary UI references prune cleanly. The
-/// downloader registers itself from `downloaderDatabaseProvider`'s
-/// initializer, which only ever runs when the feature is compiled in.
+/// Shared backup code must NEVER statically reference downloader types, so the
+/// history service stays independent of the feature. The downloader registers
+/// itself from `downloaderDatabaseProvider`'s initializer.
 abstract interface class DownloaderBackupBackend {
   Future<DateTime?> exportBackend(HistoryBackupService service);
   Future<bool> importBackend(HistoryBackupService service);

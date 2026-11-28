@@ -187,11 +187,7 @@ class DownloaderController extends StateNotifier<DownloaderState> {
   }
 
   Future<String> _resolveDefaultOutputDirectory() async {
-    final volumes = await _storageRepository?.getStorageVolumes() ?? const [];
-    if (volumes.isNotEmpty) {
-      return '${volumes.first.path}/File Explorer/Downloader';
-    }
-    return '/';
+    return '/data/data/com.ajayff4.fileexplorer/files/Downloader';
   }
 
   Future<void> _ensureOutputDirectory(String directory) async {

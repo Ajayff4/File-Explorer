@@ -539,7 +539,7 @@ class _FakeVideoMergerPlatform extends VideoMergerPlatform {
     required List<String> sourcePaths,
     required String outputPath,
     required void Function(VideoMergeProgress progress) onProgress,
-    bool allowFfmpegFallback = true,
+    bool allowReencodeFallback = true,
   }) async {
     this.sourcePaths = sourcePaths;
     this.outputPath = outputPath;
