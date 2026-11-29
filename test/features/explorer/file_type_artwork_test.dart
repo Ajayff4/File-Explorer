@@ -219,12 +219,12 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(TablerIcons.file_type_pdf), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_type_docx), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_type_xls), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_type_ppt), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_type_txt), findsOneWidget);
-    expect(find.byIcon(TablerIcons.brand_flutter), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
+    expect(find.text('DOCX'), findsOneWidget);
+    expect(find.text('XLSX'), findsOneWidget);
+    expect(find.text('PPTX'), findsOneWidget);
+    expect(find.text('TXT'), findsOneWidget);
+    expect(find.text('DART'), findsOneWidget);
   });
 
   testWidgets('renders artwork at very small sizes', (tester) async {
@@ -236,7 +236,7 @@ void main() {
       ),
     );
 
-    expect(find.byIcon(TablerIcons.file_type_pdf), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
   });
 
   testWidgets('list tiles keep folders as folder icons', (tester) async {
@@ -293,6 +293,6 @@ void main() {
     );
 
     expect(find.byIcon(Icons.folder_rounded), findsOneWidget);
-    expect(find.byIcon(TablerIcons.file_type_pdf), findsOneWidget);
+    expect(find.text('PDF'), findsOneWidget);
   });
 }

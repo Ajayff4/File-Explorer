@@ -8,6 +8,8 @@ Progress log for the Flutter application.
 - Android version updated to 1.1.1 (build 3), with release packaging for the universal media-enabled app.
 
 ### Added
+- **Photo-style media mosaics**: Images and Videos now use compact three-column square grids with tighter spacing and no filenames, while document-style media keep descriptive labels.
+- **Polished file artwork and sharper thumbnails**: Explorer and media grids now use folded-page document icons with extension badges, DPR-aware thumbnail sizing, 92% native JPEG quality, and high-quality image filtering.
 - **New Files timeline**: added a Home Tools entry and dedicated timeline that queries the newest MediaStore-indexed files, groups nearby additions by source folder and time period, shows thumbnails and counts, and opens the source folder in Explorer. It is separate from open-history Recents.
 - **App Manager**: added All/User/System app tabs, app properties (version, size, package name, target SDK, signing MD5), launch/uninstall actions, APK backup for base and split APKs, installed-APK content browsing, and automatic list refresh when packages change or the app resumes.
 - **Encryptor vault lock**: added an optional device-authentication gate for the encrypted-file list, independent of the whole-app lock.
@@ -28,6 +30,7 @@ Progress log for the Flutter application.
 - Canceling Encryptor vault authentication no longer loops back into another prompt; the locked screen supports an explicit retry and back navigation.
 
 ### Verified
+- Image mosaic, document-artwork, media-folder, and thumbnail widget tests pass for the redesigned media and Explorer surfaces.
 - New Files timeline layout and card rendering were checked at a narrow widget-test viewport; the redesigned cards were visually verified on the connected Android device.
 - App Manager list, lazy app icons, All/User/System tabs, properties, and live package-change refresh were tested on-device with Android.
 - Encryptor vault authentication, canceled-prompt handling, and back navigation are covered by focused widget tests.

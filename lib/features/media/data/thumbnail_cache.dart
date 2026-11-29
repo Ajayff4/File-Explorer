@@ -151,7 +151,7 @@ Future<Uint8List?> _loadDecoded(String key, String path, int maxWidth) async {
       thumbnailPath: cacheDir.path,
       imageFormat: ImageFormat.JPEG,
       maxWidth: maxWidth,
-      quality: 70,
+      quality: 92,
     );
     if (thumbPath != null) {
       final file = File(thumbPath);

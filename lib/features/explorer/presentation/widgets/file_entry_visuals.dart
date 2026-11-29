@@ -397,169 +397,163 @@ class FileTypeArtwork extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final artwork = fileTypeArtworkForName(name, type: type);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    final tint = artwork.color;
-    final radius = size * 0.24;
-    final innerRadius = BorderRadius.circular((radius - 1).clamp(0, size));
-    final glyphColor = isDark
-        ? Color.lerp(tint, Colors.white, 0.28)!
-        : Color.lerp(
-            tint,
-            Colors.black,
-            tint.computeLuminance() > 0.4 ? 0.35 : 0.15,
-          )!;
-    final glyphSize = size * (size < 26 ? 0.64 : 0.58);
+    final extension = _extensionFor(name).toUpperCase();
+    final label = extension.length > 5
+        ? extension.substring(0, 5)
+        : (extension.isEmpty ? 'FILE' : extension);
 
     return SizedBox.square(
       dimension: size,
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(radius),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: isDark
-                ? [
-                    Colors.white.withValues(alpha: 0.38),
-                    Colors.white.withValues(alpha: 0.12),
-                    Colors.white.withValues(alpha: 0.03),
-                    Colors.white.withValues(alpha: 0.18),
-                  ]
-                : [
-                    Colors.white,
-                    Colors.white.withValues(alpha: 0.6),
-                    tint.withValues(alpha: 0.18),
-                    Colors.white.withValues(alpha: 0.85),
-                  ],
-            stops: const [0.0, 0.3, 0.7, 1.0],
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: isDark ? 0.24 : 0.14),
-              blurRadius: size * 0.18,
-              offset: Offset(0, size * 0.05),
-            ),
-            BoxShadow(
-              color: tint.withValues(alpha: isDark ? 0.2 : 0.18),
-              blurRadius: size * 0.28,
-              spreadRadius: -size * 0.04,
-            ),
-          ],
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(size * 0.018),
-          child: ClipRRect(
-            borderRadius: innerRadius,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF0D0F18).withValues(alpha: 0.3)
-                        : Colors.white.withValues(alpha: 0.6),
-                  ),
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          Positioned(
+            left: size * 0.12,
+            top: size * 0.08,
+            right: size * 0.08,
+            bottom: size * 0.04,
+            child: Container(
+              decoration: BoxDecoration(
+                color: const Color(0xFFF4F6FA),
+                borderRadius: BorderRadius.circular(size * 0.09),
+                border: Border.all(
+                  color: const Color(0xFFCBD2DC).withValues(alpha: 0.9),
+                  width: size * 0.018,
                 ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        tint.withValues(alpha: isDark ? 0.34 : 0.28),
-                        tint.withValues(alpha: isDark ? 0.16 : 0.13),
-                        tint.withValues(alpha: isDark ? 0.26 : 0.2),
-                      ],
-                      stops: const [0.0, 0.55, 1.0],
-                    ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.28),
+                    blurRadius: size * 0.14,
+                    offset: Offset(0, size * 0.06),
                   ),
-                ),
-                Positioned(
-                  top: -size * 0.24,
-                  left: -size * 0.1,
-                  right: -size * 0.1,
-                  height: size * 0.74,
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: [
-                          Colors.white.withValues(alpha: isDark ? 0.18 : 0.5),
-                          Colors.white.withValues(alpha: 0),
-                        ],
+                  BoxShadow(
+                    color: artwork.color.withValues(alpha: 0.24),
+                    blurRadius: size * 0.18,
+                    offset: Offset(0, size * 0.02),
+                  ),
+                ],
+              ),
+              child: Stack(
+                children: [
+                  Positioned(
+                    left: size * 0.09,
+                    right: size * 0.21,
+                    top: size * 0.22,
+                    child: Container(
+                      height: size * 0.045,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFCBD2DC),
+                        borderRadius: BorderRadius.circular(size * 0.02),
                       ),
                     ),
                   ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: const Alignment(-1.1, -1),
-                        end: const Alignment(0.2, 1),
-                        colors: [
-                          Colors.white.withValues(alpha: isDark ? 0.1 : 0.22),
-                          Colors.white.withValues(alpha: 0.02),
-                          Colors.white.withValues(alpha: 0),
-                          Colors.white.withValues(alpha: 0),
-                        ],
-                        stops: const [0.0, 0.22, 0.45, 1.0],
+                  Positioned(
+                    left: size * 0.09,
+                    right: size * 0.13,
+                    top: size * 0.34,
+                    child: Container(
+                      height: size * 0.045,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDDE2EA),
+                        borderRadius: BorderRadius.circular(size * 0.02),
                       ),
                     ),
                   ),
-                ),
-                Center(
-                  child: Container(
-                    width: size * 0.82,
-                    height: size * 0.82,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: RadialGradient(
-                        colors: [
-                          tint.withValues(alpha: isDark ? 0.28 : 0.2),
-                          tint.withValues(alpha: 0),
-                        ],
+                  Positioned(
+                    left: size * 0.09,
+                    right: size * 0.28,
+                    top: size * 0.46,
+                    child: Container(
+                      height: size * 0.045,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFDDE2EA),
+                        borderRadius: BorderRadius.circular(size * 0.02),
                       ),
                     ),
                   ),
-                ),
-                Center(
-                  child: Icon(
-                    artwork.icon,
-                    color: glyphColor,
-                    size: glyphSize,
-                    shadows: size < 26
-                        ? null
-                        : [
-                            Shadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: size * 0.08,
-                              offset: Offset(0, size * 0.02),
-                            ),
-                          ],
-                  ),
-                ),
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: innerRadius,
-                      border: Border.all(
-                        color: isDark
-                            ? Colors.white.withValues(alpha: 0.1)
-                            : tint.withValues(alpha: 0.18),
-                        width: size * 0.012,
-                      ),
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: CustomPaint(
+                      size: Size.square(size * 0.24),
+                      painter: _FoldPainter(),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
-        ),
+          Positioned(
+            right: -size * 0.01,
+            bottom: 0,
+            child: Container(
+              constraints: BoxConstraints(minWidth: size * 0.42),
+              height: size * 0.28,
+              alignment: Alignment.center,
+              padding: EdgeInsets.symmetric(horizontal: size * 0.055),
+              decoration: BoxDecoration(
+                color: artwork.color,
+                borderRadius: BorderRadius.circular(size * 0.06),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.65),
+                  width: size * 0.018,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.22),
+                    blurRadius: size * 0.08,
+                    offset: Offset(0, size * 0.035),
+                  ),
+                ],
+              ),
+              child: Text(
+                label,
+                maxLines: 1,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: size * 0.12,
+                  height: 1,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
+}
+
+class _FoldPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, 0)
+      ..lineTo(size.width, size.height)
+      ..close();
+    canvas.drawPath(
+      path,
+      Paint()
+        ..color = const Color(0xFFD4DAE3)
+        ..style = PaintingStyle.fill,
+    );
+
+    final fold = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    canvas.drawPath(
+      fold,
+      Paint()
+        ..color = Colors.white.withValues(alpha: 0.82)
+        ..style = PaintingStyle.fill,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class KindFolderIcon extends StatelessWidget {

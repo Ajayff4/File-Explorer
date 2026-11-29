@@ -12,7 +12,7 @@ Widget mediaThumbnailFor({
   required Widget fallback,
   double dimension = 48,
 }) {
-  final maxWidth = (dimension * 2).round();
+  final maxWidth = ((dimension * 2).round()).clamp(256, 720).toInt();
   return switch (entry.type) {
     FileSystemEntryType.image => _ImageThumbnail(
         path: entry.path,
@@ -84,6 +84,7 @@ class _ImageThumbnailState extends State<_ImageThumbnail> {
       return Image.memory(
         _bytes!,
         fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
         gaplessPlayback: true,
         errorBuilder: (_, __, ___) => Center(child: widget.fallback),
       );
@@ -92,6 +93,7 @@ class _ImageThumbnailState extends State<_ImageThumbnail> {
       return Image.file(
         File(widget.path),
         fit: BoxFit.cover,
+        filterQuality: FilterQuality.high,
         cacheWidth: widget.maxWidth,
         errorBuilder: (_, __, ___) => Center(child: widget.fallback),
       );
@@ -220,6 +222,7 @@ class _VideoThumbnailState extends State<_VideoThumbnail> {
         Image.memory(
           _bytes!,
           fit: BoxFit.cover,
+          filterQuality: FilterQuality.high,
           gaplessPlayback: true,
           errorBuilder: (_, __, ___) => Center(child: widget.fallback),
         ),

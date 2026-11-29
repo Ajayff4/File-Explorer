@@ -286,15 +286,24 @@ class _MediaFolderGridState extends ConsumerState<_MediaFolderGrid> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final columnCount = (constraints.maxWidth / 96).floor().clamp(3, 6);
+        final isVisualMedia = widget.kind == MediaLibraryKind.images ||
+            widget.kind == MediaLibraryKind.videos;
+        final columnCount = isVisualMedia
+            ? 3
+            : (constraints.maxWidth / 96).floor().clamp(3, 6);
 
         return GridView.builder(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 24),
+          padding: EdgeInsets.fromLTRB(
+            isVisualMedia ? 4 : 12,
+            8,
+            isVisualMedia ? 4 : 12,
+            24,
+          ),
           itemCount: _entries.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columnCount,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
+            mainAxisSpacing: isVisualMedia ? 4 : 8,
+            crossAxisSpacing: isVisualMedia ? 4 : 8,
           ),
           itemBuilder: (context, index) {
             final entry = _entries[index];
@@ -387,10 +396,12 @@ class _MediaGridTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isVisualMedia = entry.type == FileSystemEntryType.image ||
+        entry.type == FileSystemEntryType.video;
     final thumbnail = MediaThumbnail(
       entry: entry,
       fallback: fileIconForEntry(context, entry),
-      dimension: 120,
+      dimension: isVisualMedia ? 180 : 120,
     );
     final needsName = entry.type == FileSystemEntryType.document ||
         entry.type == FileSystemEntryType.audio ||
@@ -399,13 +410,14 @@ class _MediaGridTile extends StatelessWidget {
 
     return Material(
       color: Colors.transparent,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(isVisualMedia ? 8 : 10),
+      clipBehavior: Clip.antiAlias,
       child: InkWell(
-        borderRadius: BorderRadius.circular(10),
+        borderRadius: BorderRadius.circular(isVisualMedia ? 8 : 10),
         onTap: onTap,
         onLongPress: onLongPress,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(isVisualMedia ? 8 : 10),
           child: AspectRatio(
             aspectRatio: 1,
             child: Stack(

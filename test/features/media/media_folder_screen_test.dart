@@ -58,6 +58,46 @@ void main() {
     await tester.pumpAndSettle();
   }
 
+  testWidgets('renders images as a three-column name-free mosaic',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(360, 720));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    mockFiles([
+      {
+        'path': '/storage/emulated/0/Pictures/one.jpg',
+        'name': 'one.jpg',
+        'sizeBytes': 10,
+        'modifiedAtMs': 1700000000000,
+      },
+      {
+        'path': '/storage/emulated/0/Pictures/two.jpg',
+        'name': 'two.jpg',
+        'sizeBytes': 20,
+        'modifiedAtMs': 1700000001000,
+      },
+      {
+        'path': '/storage/emulated/0/Pictures/three.jpg',
+        'name': 'three.jpg',
+        'sizeBytes': 30,
+        'modifiedAtMs': 1700000002000,
+      },
+    ]);
+
+    await pumpFolder(
+      tester,
+      MediaLibraryKind.images,
+      '/storage/emulated/0/Pictures',
+    );
+
+    final grid = tester.widget<GridView>(find.byType(GridView));
+    final delegate = grid.gridDelegate as SliverGridDelegateWithFixedCrossAxisCount;
+    expect(delegate.crossAxisCount, 3);
+    expect(find.text('one.jpg'), findsNothing);
+    expect(find.text('two.jpg'), findsNothing);
+    expect(find.text('three.jpg'), findsNothing);
+  });
+
   testWidgets('loads document kind from MediaStore', (tester) async {
     mockFiles([
       {

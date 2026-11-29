@@ -81,7 +81,8 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Media | Home media library entry points. |
 | ✅ | Media | Media item taps open the parent folder with matching type filter. |
 | ✅ | Media | Home category shortcuts open flattened folder groups for matching files. |
-| ✅ | Media | All media categories use three-column grid consistently. |
+| ✅ | Media | All media categories use three-column grids; Images/Videos use a compact photo mosaic with square crops and filenames hidden. |
+| ✅ | Media | Polished file artwork uses folded-page styling and extension badges, with sharp DPR-aware image/video thumbnails. |
 | ✅ | Media | Media libraries support grid and list view toggle. |
 | ✅ | Media | Media library list view with thumbnails, badge count, name, size, and relative date. |
 | ✅ | Media | Media library `...` more menu with view toggle and sort options (matching explorer). |

@@ -57,6 +57,8 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Docs/Apps/Archives served from MediaStore.Files + per-folder `queryFiles`.
 - ✅ Folder view grouped by parent folder with per-folder counts.
 - ✅ Grid + list toggle, sort via `...` menu (Name/Modified/Size/Type).
+- ✅ Polished document artwork with folded-page styling and extension badges; Images and Videos use a compact three-column square mosaic without filenames.
+- ✅ Sharper native image and video thumbnails with DPR-aware sizing, high-quality JPEG decoding, and high-quality rendering.
 - ✅ Hybrid thumbnail caching — native MediaStore thumbnail first, persistent disk cache, decode fallback; APK icon extraction and rich file-type artwork.
 - ✅ Rich file-type artwork (Tabler glyphs + brand colors) for documents, spreadsheets, presentations, code/languages, archives, media, apps, fonts, and disk images; real thumbnails and folder icons are preserved.
 - ✅ Shared `FileEntryListTile` + formatting helpers.

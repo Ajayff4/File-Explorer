@@ -1298,7 +1298,7 @@ class MainActivity: FlutterFragmentActivity() {
                     )
                 } ?: return null
                 ByteArrayOutputStream().use { stream ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 92, stream)
                     stream.toByteArray()
                 }
             } else {
@@ -1316,7 +1316,7 @@ class MainActivity: FlutterFragmentActivity() {
                 val decode = BitmapFactory.Options().apply { inSampleSize = scale }
                 val bitmap = BitmapFactory.decodeFile(path, decode) ?: return null
                 ByteArrayOutputStream().use { stream ->
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 85, stream)
+                    bitmap.compress(Bitmap.CompressFormat.JPEG, 92, stream)
                     stream.toByteArray()
                 }
             }

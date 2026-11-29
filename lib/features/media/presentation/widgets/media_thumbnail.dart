@@ -17,6 +17,9 @@ class MediaThumbnail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pixelRatio = MediaQuery.devicePixelRatioOf(context);
+    final sharpDimension = dimension * pixelRatio;
+
     return ClipRRect(
       borderRadius: BorderRadius.circular(6),
       child: SizedBox.square(
@@ -28,7 +31,7 @@ class MediaThumbnail extends StatelessWidget {
           child: mediaThumbnailFor(
             entry: entry,
             fallback: fallback,
-            dimension: dimension,
+            dimension: sharpDimension,
           ),
         ),
       ),
