@@ -4,6 +4,9 @@ Progress log for the Flutter application.
 
 ## 2026-11-29
 
+### Release 1.1.1
+- Android version updated to 1.1.1 (build 3), with release packaging for the universal media-enabled app.
+
 ### Added
 - **Bottom Now Playing bar**: active audio and video playback remains controllable across app routes, with title, position, rewind/forward 10 seconds, play/pause, reopen-player action, and close action.
 - **Home Tools media shortcuts**: added dedicated Audio Player and Video Player tools, plus a direct Video Merger tool with clip selection.
