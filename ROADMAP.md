@@ -94,6 +94,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Analyzer | Storage Analyzer: isolate scan, donut chart, largest folders/files; files tap through to their folder; glowing meter bars (2026-08-22, 2026-09-05). |
 | ✅ | Recycle bin | Delete redirects to `.recycle_bin` (moveToTrash) instead of permanent erase, per-volume trash with `.meta.json` sidecars (2026-08-22). |
 | ✅ | Recycle bin | Restore (parent dir recreated, collision rename), delete permanently, empty trash (2026-08-22). |
+| ✅ | Recycle bin | Enabled by default with a Settings opt-out for permanent delete behavior (2026-11-29). |
 | ✅ | Recycle bin | Multi-select, select-all, bulk restore/delete, and list/grid view toggle (2026-08-22). |
 | ✅ | Encryption | `.ff4` AES-256-GCM encryption: encrypt/decrypt single files, folders (recursive), and multi-selects in place (2026-08-22). |
 | ✅ | Encryption | Optional file-name hiding (random id), lock icon in Explorer, and the `Encryptor` tool listing all `.ff4` files flat with list/grid + select-all (2026-08-22). |

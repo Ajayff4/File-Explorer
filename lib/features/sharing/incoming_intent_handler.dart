@@ -277,12 +277,14 @@ class _IncomingIntentHandlerState extends ConsumerState<IncomingIntentHandler> {
   bool _isArchive(String path) {
     const archives = {
       '.zip',
-      '.rar',
       '.tar',
       '.gz',
       '.tgz',
+      '.tbz2',
       '.bz2',
+      '.txz',
       '.xz',
+      '.7z',
       '.zst',
     };
     return archives.contains(p.extension(path).toLowerCase());

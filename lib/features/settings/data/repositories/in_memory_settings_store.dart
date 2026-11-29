@@ -60,6 +60,9 @@ class InMemorySettingsStore implements SettingsStore {
       confirmDestructiveActions:
           boolValues[SettingKey.confirmDestructiveActions] ??
               defaults.confirmDestructiveActions,
+      recycleBinEnabled:
+          boolValues[SettingKey.recycleBinEnabled] ??
+              defaults.recycleBinEnabled,
       showFoldersOnlyInHistory:
           boolValues[SettingKey.showFoldersOnlyInHistory] ??
               defaults.showFoldersOnlyInHistory,
@@ -67,6 +70,8 @@ class InMemorySettingsStore implements SettingsStore {
           boolValues[SettingKey.useIndexedSearch] ?? defaults.useIndexedSearch,
       showTransferStation: boolValues[SettingKey.showTransferStation] ??
           defaults.showTransferStation,
+      appProtectionEnabled: boolValues[SettingKey.appProtectionEnabled] ??
+          defaults.appProtectionEnabled,
       themeMode: readThemeMode(),
       themeAccent: readThemeAccent(),
       homeFolderPath: homeFolderValue == null || homeFolderValue.isEmpty

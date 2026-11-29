@@ -2,11 +2,9 @@ import 'package:file_explorer/app/app.dart';
 import 'package:file_explorer/features/explorer/presentation/controllers/explorer_controller.dart';
 import 'package:file_explorer/features/history_backup/data/history_backup_service.dart';
 import 'package:file_explorer/features/settings/data/repositories/settings_store_provider.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:permission_handler/permission_handler.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,9 +15,6 @@ Future<void> main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  if (kDebugMode) {
-    await _requestMediaPermissionsForTesting();
-  }
   final homeFolderPath = await _loadHomeFolderPath();
   runApp(
     ProviderScope(
@@ -43,10 +38,4 @@ Future<String?> _loadHomeFolderPath() async {
   } finally {
     bootstrap.dispose();
   }
-}
-
-Future<void> _requestMediaPermissionsForTesting() async {
-  await Permission.photos.request();
-  await Permission.videos.request();
-  await Permission.audio.request();
 }

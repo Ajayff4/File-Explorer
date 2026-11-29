@@ -42,12 +42,16 @@ class DriftSettingsStore implements SettingsStore {
       showHiddenFiles: values[SettingKey.showHiddenFiles.storageKey] == 'true',
       confirmDestructiveActions:
           values[SettingKey.confirmDestructiveActions.storageKey] == 'true',
+      recycleBinEnabled:
+          values[SettingKey.recycleBinEnabled.storageKey] != 'false',
       showFoldersOnlyInHistory:
           values[SettingKey.showFoldersOnlyInHistory.storageKey] == 'true',
       useIndexedSearch:
           values[SettingKey.useIndexedSearch.storageKey] == 'true',
       showTransferStation:
           values[SettingKey.showTransferStation.storageKey] == 'true',
+      appProtectionEnabled:
+          values[SettingKey.appProtectionEnabled.storageKey] == 'true',
       themeMode: readThemeMode(),
       themeAccent: readThemeAccent(),
       homeFolderPath: homeFolderValue == null || homeFolderValue.isEmpty

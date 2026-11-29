@@ -36,9 +36,11 @@ class PermissionHandlerStoragePermissionRepository
           : const StoragePermissionState.needsFullAccess();
     }
 
-    return const StoragePermissionState.fullAccess(
-      accessMode: StorageAccessMode.allFiles,
-      message: 'Full storage access is enabled (test override)',
+    final hasNativeAccess =
+        await androidStoragePlatform.isAllFilesAccessGranted();
+    return _mapStatus(
+      PermissionStatus.denied,
+      hasNativeAccess: hasNativeAccess,
     );
   }
 
@@ -56,6 +58,13 @@ class PermissionHandlerStoragePermissionRepository
     // Blocking request: opens the system 'All files access' page and only
     // returns after the user comes back, so the re-check below is accurate.
     await androidStoragePlatform.requestAllFilesAccess();
+
+    await Future.wait([
+      Permission.photos.request(),
+      Permission.videos.request(),
+      Permission.audio.request(),
+    ]);
+
     return checkPermission();
   }
 

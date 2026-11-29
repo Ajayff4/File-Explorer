@@ -7,6 +7,34 @@ import 'package:file_explorer/features/transfers/presentation/controllers/transf
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  test('delete uses recycle bin by default', () {
+    final controller = TransferController(_HoldingTransferExecutor());
+
+    final task = controller.queueOperation(
+      operation: TransferOperation.delete,
+      sourcePaths: const ['/storage/emulated/0/file.txt'],
+      displayName: 'file.txt',
+    );
+
+    expect(task.operation, TransferOperation.moveToTrash);
+  });
+
+  test('delete stays permanent when recycle bin is disabled', () {
+    final controller = TransferController(
+      _HoldingTransferExecutor(),
+      null,
+      () => false,
+    );
+
+    final task = controller.queueOperation(
+      operation: TransferOperation.delete,
+      sourcePaths: const ['/storage/emulated/0/file.txt'],
+      displayName: 'file.txt',
+    );
+
+    expect(task.operation, TransferOperation.delete);
+  });
+
   test('waits for destination before starting copy', () async {
     final executor = _HoldingTransferExecutor();
     final controller = TransferController(executor);

@@ -1,6 +1,7 @@
 import 'package:file_explorer/app/theme/app_theme.dart';
 import 'package:file_explorer/features/history_backup/presentation/history_backup_card.dart';
 import 'package:file_explorer/features/settings/domain/entities/app_settings.dart';
+import 'package:file_explorer/features/settings/presentation/app_lock_gate.dart';
 import 'package:file_explorer/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:file_explorer/shared/widgets/folder_picker_sheet.dart';
 import 'package:file_explorer/app/theme/glass.dart';
@@ -45,6 +46,38 @@ class SettingsScreen extends ConsumerWidget {
             ],
           ),
           _SettingsSection(
+            title: 'Security',
+            children: [
+              _SettingsSwitchTile(
+                title: 'Lock app with biometrics',
+                subtitle:
+                    'Fingerprint or face; device PIN/password is the fallback',
+                value: settings.appProtectionEnabled,
+                onChanged: (value) async {
+                  if (value) {
+                    final confirmed = await AppLockGate.authenticate();
+                    if (!confirmed) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Authentication unavailable or cancelled',
+                            ),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                  }
+                  await controller.setBool(
+                    SettingKey.appProtectionEnabled,
+                    value,
+                  );
+                },
+              ),
+            ],
+          ),
+          _SettingsSection(
             title: 'Explorer',
             children: [
               _SettingsSwitchTile(
@@ -77,6 +110,15 @@ class SettingsScreen extends ConsumerWidget {
                 value: settings.confirmDestructiveActions,
                 onChanged: (value) => controller.setBool(
                   SettingKey.confirmDestructiveActions,
+                  value,
+                ),
+              ),
+              _SettingsSwitchTile(
+                title: 'Recycle bin',
+                subtitle: 'Move deleted files here instead of deleting permanently',
+                value: settings.recycleBinEnabled,
+                onChanged: (value) => controller.setBool(
+                  SettingKey.recycleBinEnabled,
                   value,
                 ),
               ),

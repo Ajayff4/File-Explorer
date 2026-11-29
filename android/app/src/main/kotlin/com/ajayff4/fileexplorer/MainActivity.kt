@@ -1,5 +1,6 @@
 package com.ajayff4.fileexplorer
 
+import android.app.KeyguardManager
 import android.app.WallpaperManager
 import android.content.ActivityNotFoundException
 import android.content.BroadcastReceiver
@@ -37,7 +38,7 @@ import android.provider.Settings
 import android.view.WindowManager
 import androidx.core.content.FileProvider
 import io.flutter.embedding.engine.FlutterEngine
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodChannel
 import java.io.ByteArrayOutputStream
@@ -48,8 +49,10 @@ import java.io.IOException
 import java.security.MessageDigest
 import kotlin.math.pow
 
-class MainActivity: FlutterActivity() {
+class MainActivity: FlutterFragmentActivity() {
     private val ALL_FILES_ACCESS_REQUEST_CODE = 4700
+    private val APP_LOCK_CONFIRM_REQUEST_CODE = 4701
+    private val appLockChannel = "com.ajayff4.fileexplorer/app_lock"
     private val storageChannel = "com.ajayff4.fileexplorer/storage"
     private val apkIconChannel = "com.ajayff4.fileexplorer/apk_icon"
     private val appManagerChannel = "com.ajayff4.fileexplorer/app_manager"
@@ -263,6 +266,15 @@ class MainActivity: FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, appLockChannel)
+            .setMethodCallHandler { call, result ->
+                if (call.method == "confirmDeviceCredential") {
+                    confirmDeviceCredential(result)
+                } else {
+                    result.notImplemented()
+                }
+            }
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, shortcutsChannel)
             .setMethodCallHandler { call, result ->
@@ -992,6 +1004,34 @@ class MainActivity: FlutterActivity() {
     }
 
     private var pendingAllFilesAccessResult: MethodChannel.Result? = null
+    private var pendingAppLockResult: MethodChannel.Result? = null
+
+    private fun confirmDeviceCredential(result: MethodChannel.Result) {
+        if (pendingAppLockResult != null) {
+            result.error("busy", "Device credential confirmation already in progress", null)
+            return
+        }
+        val keyguard = getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager
+        if (!keyguard.isKeyguardSecure) {
+            result.error("not_configured", "Configure a device PIN, password, pattern, face, or fingerprint first", null)
+            return
+        }
+        val intent = keyguard.createConfirmDeviceCredentialIntent(
+            "Unlock File Explorer",
+            "Verify with your device credential.",
+        )
+        if (intent == null) {
+            result.error("unavailable", "Device credential confirmation is unavailable", null)
+            return
+        }
+        pendingAppLockResult = result
+        try {
+            startActivityForResult(intent, APP_LOCK_CONFIRM_REQUEST_CODE)
+        } catch (error: Exception) {
+            pendingAppLockResult = null
+            result.error("launch_failed", "Could not open device credential confirmation", null)
+        }
+    }
 
     private fun requestAllFilesAccess(result: MethodChannel.Result) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
@@ -1024,6 +1064,12 @@ class MainActivity: FlutterActivity() {
         resultCode: Int,
         data: Intent?,
     ) {
+        if (requestCode == APP_LOCK_CONFIRM_REQUEST_CODE) {
+            val pending = pendingAppLockResult
+            pendingAppLockResult = null
+            pending?.success(resultCode == RESULT_OK)
+            return
+        }
         if (requestCode == ALL_FILES_ACCESS_REQUEST_CODE) {
             val pending = pendingAllFilesAccessResult
             pendingAllFilesAccessResult = null

@@ -98,7 +98,7 @@ feature below works end to end on a real device over wireless ADB.
 ### 🗑️ Recycle Bin
 
 - ✅ Deletes move files/folders into a hidden `.recycle_bin` at the volume root
-  (JSON sidecars) instead of erasing them.
+  (JSON sidecars) instead of erasing them; the behavior is enabled by default and can be disabled under Settings → Transfers.
 - ✅ Restore (parent dir recreated, collision rename), delete permanently, empty trash.
 - ✅ Multi-select, select-all, bulk restore/delete, and list/grid view toggle.
 

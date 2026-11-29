@@ -6,6 +6,7 @@ import 'package:file_explorer/features/transfers/data/repositories/transfer_task
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
 import 'package:file_explorer/features/transfers/domain/repositories/transfer_executor.dart';
 import 'package:file_explorer/features/transfers/domain/repositories/transfer_task_store.dart';
+import 'package:file_explorer/features/settings/presentation/controllers/settings_controller.dart';
 import 'package:flutter_riverpod/legacy.dart';
 
 final transferControllerProvider =
@@ -13,6 +14,10 @@ final transferControllerProvider =
   final controller = TransferController(
     ref.read(transferExecutorProvider),
     ref.read(transferTaskStoreProvider),
+    () => ref
+        .read(settingsControllerProvider)
+        .settings
+        .recycleBinEnabled,
   );
   unawaited(controller.loadPersistedTasks());
   return controller;
@@ -77,11 +82,14 @@ class TransferController extends StateNotifier<TransferState> {
   TransferController(
     this._executor, [
     TransferTaskStore? taskStore,
+    bool Function()? recycleBinEnabled,
   ])  : _taskStore = taskStore,
+        _recycleBinEnabled = recycleBinEnabled ?? (() => true),
         super(const TransferState());
 
   final TransferExecutor _executor;
   final TransferTaskStore? _taskStore;
+  final bool Function() _recycleBinEnabled;
   final Set<String> _runningTaskIds = {};
 
   int _nextSequence = 0;
@@ -98,7 +106,8 @@ class TransferController extends StateNotifier<TransferState> {
     bool? encryptName,
   }) {
     final now = DateTime.now();
-    final effectiveOperation = operation == TransferOperation.delete
+    final effectiveOperation = operation == TransferOperation.delete &&
+            _recycleBinEnabled()
         ? TransferOperation.moveToTrash
         : operation;
     final task = TransferTask(

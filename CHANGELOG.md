@@ -9,6 +9,7 @@ Progress log for the Flutter application.
 
 ### Added
 - **App Manager**: added All/User/System app tabs, app properties (version, size, package name, target SDK, signing MD5), launch/uninstall actions, APK backup for base and split APKs, installed-APK content browsing, and automatic list refresh when packages change or the app resumes.
+- **Recycle bin opt-out**: added a Settings switch that keeps recycle-bin deletion enabled by default while allowing permanent delete when disabled.
 - **Bottom Now Playing bar**: active audio and video playback remains controllable across app routes, with title, position, rewind/forward 10 seconds, play/pause, reopen-player action, and close action.
 - **Home Tools media shortcuts**: added dedicated Audio Player and Video Player tools, plus a direct Video Merger tool with clip selection.
 - **Audio folder vinyl artwork**: the Audio media-library list and grid now use theme-accented black vinyl disc icons instead of green folder icons.
@@ -16,6 +17,7 @@ Progress log for the Flutter application.
 
 ### Changed
 - Android builds now use a single universal build with bundled FFmpeg and media-engine support; flavor-specific standard/universal branching has been removed.
+- Delete operations now queue as recycle-bin moves by default; disabling the Recycle bin setting in Transfers restores permanent-delete behavior.
 - Reopening an initialized audio or video controller skips re-initialization, preserving current position and play/pause state.
 - Reused media controllers now notify the Now Playing surfaces whenever playback state or the active track changes.
 - Black vinyl discs keep the same appearance in light and dark themes; the label and center use the active theme primary accent.
@@ -61,6 +63,7 @@ Progress log for the Flutter application.
   file tasks show a neutral subtitle and hide quality/audio/playlist controls.
 
 ### Fixed
+- **App Manager uninstall**: removed the duplicate blue confirmation dialog; uninstall now opens only Android's native confirmation dialog.
 - Direct downloads no longer trust a decompressed body's `Content-Length` when
   the response is content-encoded, discard aborted bodies without draining the
   full payload, and release filename reservations on completion/cancel/failure.

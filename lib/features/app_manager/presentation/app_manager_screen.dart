@@ -254,22 +254,6 @@ class _AppManagerScreenState extends State<AppManagerScreen>
   }
 
   Future<void> _uninstallApp(_InstalledApp app) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text('Uninstall ${app.label}?'),
-        content: const Text('The app and all of its data may be removed.'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel')),
-          FilledButton(
-              onPressed: () => Navigator.pop(context, true),
-              child: const Text('Uninstall')),
-        ],
-      ),
-    );
-    if (confirm != true) return;
     await AppManagerScreen._channel.invokeMethod<void>(
       'uninstallApp',
       {'packageName': app.packageName},

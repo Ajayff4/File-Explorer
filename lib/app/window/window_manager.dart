@@ -372,8 +372,12 @@ class _WindowHostState extends ConsumerState<WindowHost>
     final settings = ref.watch(settingsControllerProvider).settings;
 
     if (wm.windows.isEmpty) {
-      return const MaterialApp(
-        home: Scaffold(body: Center(child: CircularProgressIndicator())),
+      return const Directionality(
+        textDirection: TextDirection.ltr,
+        child: ColoredBox(
+          color: Color(0xFF09070C),
+          child: SizedBox.expand(),
+        ),
       );
     }
 

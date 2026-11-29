@@ -21,9 +21,11 @@ class AppSettings {
   const AppSettings({
     this.showHiddenFiles = false,
     this.confirmDestructiveActions = true,
+    this.recycleBinEnabled = true,
     this.showFoldersOnlyInHistory = true,
     this.useIndexedSearch = true,
     this.showTransferStation = true,
+    this.appProtectionEnabled = false,
     this.themeMode = AppThemeMode.dark,
     this.themeAccent = AppThemeAccent.purple,
     this.homeFolderPath,
@@ -33,9 +35,11 @@ class AppSettings {
 
   final bool showHiddenFiles;
   final bool confirmDestructiveActions;
+  final bool recycleBinEnabled;
   final bool showFoldersOnlyInHistory;
   final bool useIndexedSearch;
   final bool showTransferStation;
+  final bool appProtectionEnabled;
 
   final AppThemeMode themeMode;
   final AppThemeAccent themeAccent;
@@ -46,9 +50,11 @@ class AppSettings {
   AppSettings copyWith({
     bool? showHiddenFiles,
     bool? confirmDestructiveActions,
+    bool? recycleBinEnabled,
     bool? showFoldersOnlyInHistory,
     bool? useIndexedSearch,
     bool? showTransferStation,
+    bool? appProtectionEnabled,
     AppThemeMode? themeMode,
     AppThemeAccent? themeAccent,
     Object? homeFolderPath = _unsetHomeFolderPath,
@@ -57,10 +63,12 @@ class AppSettings {
       showHiddenFiles: showHiddenFiles ?? this.showHiddenFiles,
       confirmDestructiveActions:
           confirmDestructiveActions ?? this.confirmDestructiveActions,
+      recycleBinEnabled: recycleBinEnabled ?? this.recycleBinEnabled,
       showFoldersOnlyInHistory:
           showFoldersOnlyInHistory ?? this.showFoldersOnlyInHistory,
       useIndexedSearch: useIndexedSearch ?? this.useIndexedSearch,
       showTransferStation: showTransferStation ?? this.showTransferStation,
+      appProtectionEnabled: appProtectionEnabled ?? this.appProtectionEnabled,
       themeMode: themeMode ?? this.themeMode,
       themeAccent: themeAccent ?? this.themeAccent,
       homeFolderPath: identical(homeFolderPath, _unsetHomeFolderPath)
@@ -73,9 +81,11 @@ class AppSettings {
 enum SettingKey {
   showHiddenFiles('show_hidden_files'),
   confirmDestructiveActions('confirm_destructive_actions'),
+  recycleBinEnabled('recycle_bin_enabled'),
   showFoldersOnlyInHistory('show_folders_only_in_history'),
   useIndexedSearch('use_indexed_search'),
   showTransferStation('show_transfer_station'),
+  appProtectionEnabled('app_protection_enabled'),
   themeMode('theme_mode'),
   themeAccent('theme_accent'),
   homeFolder('home_folder');

@@ -39,11 +39,18 @@ class SettingsController extends StateNotifier<SettingsState> {
 
   Future<void> loadSettings() async {
     state = state.copyWith(isLoading: true);
-    final settings = await _store.loadSettings();
-    if (!mounted) {
-      return;
+    try {
+      final settings = await _store.loadSettings();
+      if (!mounted) {
+        return;
+      }
+      state = state.copyWith(settings: settings, isLoading: false);
+    } catch (_) {
+      if (!mounted) {
+        return;
+      }
+      state = state.copyWith(settings: const AppSettings(), isLoading: false);
     }
-    state = state.copyWith(settings: settings, isLoading: false);
   }
 
   Future<void> setBool(SettingKey key, bool value) async {
@@ -102,11 +109,15 @@ class SettingsController extends StateNotifier<SettingsState> {
       SettingKey.showHiddenFiles => current.copyWith(showHiddenFiles: value),
       SettingKey.confirmDestructiveActions =>
         current.copyWith(confirmDestructiveActions: value),
+      SettingKey.recycleBinEnabled =>
+        current.copyWith(recycleBinEnabled: value),
       SettingKey.showFoldersOnlyInHistory =>
         current.copyWith(showFoldersOnlyInHistory: value),
       SettingKey.useIndexedSearch => current.copyWith(useIndexedSearch: value),
       SettingKey.showTransferStation =>
         current.copyWith(showTransferStation: value),
+      SettingKey.appProtectionEnabled =>
+        current.copyWith(appProtectionEnabled: value),
       SettingKey.themeMode => current,
       SettingKey.themeAccent => current,
       SettingKey.homeFolder => current,
