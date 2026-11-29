@@ -15,6 +15,7 @@ import 'package:file_explorer/features/media/presentation/video_merge_screen.dar
 import 'package:file_explorer/features/nearby_sharing/presentation/nearby_share_screen.dart';
 import 'package:file_explorer/features/search/presentation/search_screen.dart';
 import 'package:file_explorer/features/analyzer/presentation/storage_analyzer_screen.dart';
+import 'package:file_explorer/features/app_manager/presentation/app_manager_screen.dart';
 import 'package:file_explorer/features/recycle_bin/presentation/recycle_bin_screen.dart';
 import 'package:file_explorer/features/encryption/presentation/encryptor_screen.dart';
 import 'package:file_explorer/features/qr_scanner/presentation/qr_scanner_screen.dart';
@@ -190,6 +191,10 @@ List<RouteBase> buildAppRoutes() {
       },
     ),
     GoRoute(
+      path: AppRoutes.appManager,
+      builder: (context, state) => const AppManagerScreen(),
+    ),
+    GoRoute(
       path: AppRoutes.videoMerge,
       builder: (context, state) {
         final extra = state.extra;
@@ -277,6 +282,7 @@ class AppRoutes {
   static const mediaFolder = '/media/:kind/folder';
   static const mediaViewer = '/preview';
   static const videoMerge = '/merge-videos';
+  static const appManager = '/app-manager';
   static const textViewer = '/text-preview';
   static const pdfViewer = '/pdf-viewer';
   static const epubViewer = '/epub-viewer';

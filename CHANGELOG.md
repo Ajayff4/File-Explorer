@@ -8,6 +8,7 @@ Progress log for the Flutter application.
 - Android version updated to 1.1.1 (build 3), with release packaging for the universal media-enabled app.
 
 ### Added
+- **App Manager**: added All/User/System app tabs, app properties (version, size, package name, target SDK, signing MD5), launch/uninstall actions, APK backup for base and split APKs, installed-APK content browsing, and automatic list refresh when packages change or the app resumes.
 - **Bottom Now Playing bar**: active audio and video playback remains controllable across app routes, with title, position, rewind/forward 10 seconds, play/pause, reopen-player action, and close action.
 - **Home Tools media shortcuts**: added dedicated Audio Player and Video Player tools, plus a direct Video Merger tool with clip selection.
 - **Audio folder vinyl artwork**: the Audio media-library list and grid now use theme-accented black vinyl disc icons instead of green folder icons.
@@ -20,6 +21,7 @@ Progress log for the Flutter application.
 - Black vinyl discs keep the same appearance in light and dark themes; the label and center use the active theme primary accent.
 
 ### Verified
+- App Manager list, lazy app icons, All/User/System tabs, properties, and live package-change refresh were tested on-device with Android.
 - Video merger UI and native merge flow were tested on-device with Android.
 - Audio and video background playback, reopening at the current position, and bottom-bar controls are being tested on-device.
 - Focused Flutter analysis passed for the updated media viewer, player state, Home tools, media library, and merge files.

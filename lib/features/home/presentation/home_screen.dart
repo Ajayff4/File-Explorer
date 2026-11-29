@@ -504,6 +504,12 @@ class _ToolsSection extends ConsumerWidget {
         onTap: () => context.push(AppRoutes.media(MediaLibraryKind.videos)),
       ),
       _Tool(
+        icon: Icons.apps_rounded,
+        label: 'App Manager',
+        color: const Color(0xFF5E35B1),
+        onTap: () => context.push(AppRoutes.appManager),
+      ),
+      _Tool(
         icon: Icons.merge_type_rounded,
         label: 'Video Merger',
         color: const Color(0xFF6D4C41),

@@ -98,7 +98,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Encryption | `.ff4` AES-256-GCM encryption: encrypt/decrypt single files, folders (recursive), and multi-selects in place (2026-08-22). |
 | ✅ | Encryption | Optional file-name hiding (random id), lock icon in Explorer, and the `Encryptor` tool listing all `.ff4` files flat with list/grid + select-all (2026-08-22). |
 | ✅ | Encryption | Encrypt/decrypt run through the Transfer Station as queueable tasks with progress (2026-08-22). |
-| ✅ | Tools | Home Tools include Audio Player, Video Player, and Video Merger shortcuts, plus **Save Current Wallpaper** (which copies the device's current home + lock screen wallpapers into `File Explorer/Wallpaper`) (2026-11-29). |
+| ✅ | Tools | Home Tools include App Manager, Audio Player, Video Player, and Video Merger shortcuts, plus **Save Current Wallpaper** (which copies the device's current home + lock screen wallpapers into `File Explorer/Wallpaper`) (2026-11-29). |
 | ✅ | Media | Image and video thumbnails in media/explorer rows with icon fallback. |
 | ✅ | Media | Media folder view groups files by parent folder with counts and kind-specific names. |
 | ✅ | Media | Media folder view long-press opens Explorer with matching type filter. |
@@ -446,7 +446,7 @@ Rule: implement end-to-end or leave it out. No teaser/partial versions.
 
 | Status | Feature | Definition of done / caveat |
 | --- | --- | --- |
-| ☐ | App manager (installed apps, uninstall, APK backup/install, shortcuts) | Needs `QUERY_ALL_PACKAGES` and `REQUEST_INSTALL_PACKAGES` declarations (file managers are an allowed use case). APK-only backup; handle split APKs; no app data. |
+| ✅ | App manager (installed apps, properties, launch, uninstall, APK backup/view) | All/User/System tabs, version/size/package/target-SDK/signing-MD5 properties, launch and uninstall actions, base and split-APK backup, installed-APK archive browsing, and live package-change refresh (2026-11-29). APK install and home-screen app shortcuts remain separate future scope. |
 | ☐ | `/Android/data` + `/Android/obb` browsing | Impossible with all-files access or SAF on Android 11+. Only root or Shizuku/ADB; ship only if the setup UX and per-device fallback are reliable. |
 | ☐ | Root explorer / chmod / app-data backup | Rooted devices only. Optional sideload capability; no stock-device promise. |
 | ☐ | Contacts icon (set photo as contact) | Sensitive contacts permission + Play declaration; only if the whole flow is complete. |

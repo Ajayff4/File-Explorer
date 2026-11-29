@@ -27,6 +27,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Storage summary, category shortcuts, recent files, favorites, Recents entry.
 - ✅ Live category counts on shortcuts (MediaStore-backed).
 - ✅ Media library entry points via `AppRoutes.media`.
+- ✅ App Manager with All/User/System tabs, app properties, launch/uninstall actions, base and split-APK backup, installed-APK archive browsing, and package-change refresh (2026-11-29).
 - ✅ Core Features listing page with expand/collapse cards.
 
 ### 📂 Explorer

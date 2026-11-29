@@ -2,7 +2,10 @@ package com.ajayff4.fileexplorer
 
 import android.app.WallpaperManager
 import android.content.ActivityNotFoundException
+import android.content.BroadcastReceiver
 import android.content.ContentUris
+import android.content.Context
+import android.content.IntentFilter
 import android.content.Intent
 import android.content.pm.PackageInfo
 import android.content.pm.PackageManager
@@ -42,12 +45,14 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.security.MessageDigest
 import kotlin.math.pow
 
 class MainActivity: FlutterActivity() {
     private val ALL_FILES_ACCESS_REQUEST_CODE = 4700
     private val storageChannel = "com.ajayff4.fileexplorer/storage"
     private val apkIconChannel = "com.ajayff4.fileexplorer/apk_icon"
+    private val appManagerChannel = "com.ajayff4.fileexplorer/app_manager"
     private val thumbnailChannel = "com.ajayff4.fileexplorer/thumbnail"
     private val wallpaperChannel = "com.ajayff4.fileexplorer/wallpaper"
     private val mediaActionsChannel = "com.ajayff4.fileexplorer/media_actions"
@@ -71,12 +76,15 @@ class MainActivity: FlutterActivity() {
     private val EXTRA_PINNED_PATH = "com.ajayff4.fileexplorer.extra.PINNED_PATH"
     private val EXTRA_PINNED_IS_FOLDER =
         "com.ajayff4.fileexplorer.extra.PINNED_IS_FOLDER"
+    private var appManagerMethodChannel: MethodChannel? = null
+    private var packageChangeReceiver: BroadcastReceiver? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // Surface a file opened via "Open with" / a share-into before the
         // Flutter engine is ready; handled once the channel exists.
         handleIntent(intent)
+        registerPackageChangeReceiver()
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -382,6 +390,50 @@ class MainActivity: FlutterActivity() {
                 }
             }
 
+        appManagerMethodChannel = MethodChannel(
+            flutterEngine.dartExecutor.binaryMessenger,
+            appManagerChannel,
+        )
+        appManagerMethodChannel?.setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "listApps" -> result.success(listInstalledApps())
+                    "getAppIcon" -> {
+                        val packageName = call.argument<String>("packageName")
+                        if (packageName == null) {
+                            result.error("missing_package", "Package name is required", null)
+                        } else {
+                            result.success(getInstalledAppIcon(packageName))
+                        }
+                    }
+                    "launchApp" -> {
+                        val packageName = call.argument<String>("packageName")
+                        result.success(packageName != null && launchApp(packageName))
+                    }
+                    "uninstallApp" -> {
+                        val packageName = call.argument<String>("packageName")
+                        if (packageName == null) {
+                            result.error("missing_package", "Package name is required", null)
+                        } else {
+                            uninstallApp(packageName)
+                            result.success(true)
+                        }
+                    }
+                    "backupApp" -> {
+                        val packageName = call.argument<String>("packageName")
+                        if (packageName == null) {
+                            result.error("missing_package", "Package name is required", null)
+                        } else {
+                            try {
+                                result.success(backupApp(packageName))
+                            } catch (error: Exception) {
+                                result.error("backup_failed", error.message, null)
+                            }
+                        }
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, wallpaperChannel)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
@@ -679,10 +731,39 @@ class MainActivity: FlutterActivity() {
     }
 
     override fun onDestroy() {
+        packageChangeReceiver?.let { unregisterReceiver(it) }
+        packageChangeReceiver = null
         stopAudioVisualizer()
         closePdfRenderer()
         pdfExecutor.shutdown()
         super.onDestroy()
+    }
+
+    private fun registerPackageChangeReceiver() {
+        if (packageChangeReceiver != null) return
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(context: Context?, intent: Intent?) {
+                when (intent?.action) {
+                    Intent.ACTION_PACKAGE_ADDED,
+                    Intent.ACTION_PACKAGE_REMOVED,
+                    Intent.ACTION_PACKAGE_REPLACED,
+                    -> appManagerMethodChannel?.invokeMethod("onPackageChanged", null)
+                }
+            }
+        }
+        packageChangeReceiver = receiver
+        val filter = IntentFilter().apply {
+            addAction(Intent.ACTION_PACKAGE_ADDED)
+            addAction(Intent.ACTION_PACKAGE_REMOVED)
+            addAction(Intent.ACTION_PACKAGE_REPLACED)
+            addDataScheme("package")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            @Suppress("DEPRECATION")
+            registerReceiver(receiver, filter)
+        }
     }
 
     private fun pdfRendererFor(path: String): PdfRenderer {
@@ -1170,6 +1251,169 @@ class MainActivity: FlutterActivity() {
         } catch (error: Exception) {
             null
         }
+    }
+
+    private fun listInstalledApps(): List<Map<String, Any?>> {
+        val flags = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            PackageManager.PackageInfoFlags.of(0)
+        } else {
+            null
+        }
+        var packageInfos = try {
+            if (flags != null) {
+                @Suppress("DEPRECATION")
+                packageManager.getInstalledPackages(flags)
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getInstalledPackages(0)
+            }
+        } catch (error: Exception) {
+            Log.e("AppManager", "getInstalledPackages failed", error)
+            emptyList()
+        }
+
+        if (packageInfos.isEmpty()) {
+            val launcherIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_LAUNCHER)
+            }
+            val resolved = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.queryIntentActivities(
+                    launcherIntent,
+                    PackageManager.ResolveInfoFlags.of(0),
+                )
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.queryIntentActivities(launcherIntent, 0)
+            }
+            val packageNames = resolved.mapNotNull { it.activityInfo?.packageName }.toSet()
+            packageInfos = packageNames.mapNotNull { packageName ->
+                try {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        packageManager.getPackageInfo(
+                            packageName,
+                            PackageManager.PackageInfoFlags.of(0),
+                        )
+                    } else {
+                        @Suppress("DEPRECATION")
+                        packageManager.getPackageInfo(packageName, 0)
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+
+        Log.i("AppManager", "Found ${packageInfos.size} installed packages")
+        return packageInfos.mapNotNull { packageInfo ->
+            val applicationInfo = packageInfo.applicationInfo ?: return@mapNotNull null
+            val label = try {
+                applicationInfo.loadLabel(packageManager).toString()
+            } catch (_: Exception) {
+                packageInfo.packageName
+            }
+            val sourceFile = applicationInfo.sourceDir?.let(::File)
+            val isSystem = (applicationInfo.flags and android.content.pm.ApplicationInfo.FLAG_SYSTEM) != 0
+
+            mapOf<String, Any?>(
+                "packageName" to packageInfo.packageName,
+                "label" to label,
+                "versionName" to (packageInfo.versionName ?: ""),
+                "versionCode" to if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    packageInfo.longVersionCode
+                } else {
+                    @Suppress("DEPRECATION")
+                    packageInfo.versionCode.toLong()
+                },
+                "targetSdk" to applicationInfo.targetSdkVersion,
+                "sourceDir" to (applicationInfo.sourceDir ?: ""),
+                "size" to (sourceFile?.length() ?: 0L),
+                "system" to isSystem,
+                "signMd5" to getSignMd5(packageInfo),
+            )
+        }
+    }
+
+    private fun getInstalledAppIcon(packageName: String): String? {
+        return try {
+            val applicationInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                packageManager.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
+            } else {
+                @Suppress("DEPRECATION")
+                packageManager.getApplicationInfo(packageName, 0)
+            }
+            val drawable = applicationInfo.loadIcon(packageManager)
+            val bytes = ByteArrayOutputStream().use { stream ->
+                drawableToBitmap(drawable).compress(Bitmap.CompressFormat.PNG, 90, stream)
+                stream.toByteArray()
+            }
+            android.util.Base64.encodeToString(bytes, android.util.Base64.NO_WRAP)
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun getSignMd5(packageInfo: PackageInfo): String {
+        return try {
+            val signatures = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                val signingInfo = packageInfo.signingInfo ?: return ""
+                if (signingInfo.hasMultipleSigners()) signingInfo.apkContentsSigners else signingInfo.signingCertificateHistory
+            } else {
+                @Suppress("DEPRECATION")
+                packageInfo.signatures ?: emptyArray()
+            }
+            val certificate = signatures.firstOrNull() ?: return ""
+            val digest = MessageDigest.getInstance("MD5").digest(certificate.toByteArray())
+            digest.joinToString(":") { byte -> "%02X".format(byte.toInt() and 0xff) }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun launchApp(packageName: String): Boolean {
+        val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+        return true
+    }
+
+    private fun uninstallApp(packageName: String) {
+        val intent = Intent(Intent.ACTION_DELETE, Uri.parse("package:$packageName"))
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+    }
+
+    private fun backupApp(packageName: String): Map<String, Any?> {
+        val applicationInfo = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            packageManager.getApplicationInfo(packageName, PackageManager.ApplicationInfoFlags.of(0))
+        } else {
+            @Suppress("DEPRECATION")
+            packageManager.getApplicationInfo(packageName, 0)
+        }
+        val label = try {
+            applicationInfo.loadLabel(packageManager).toString()
+        } catch (_: Exception) {
+            packageName
+        }
+        val safeLabel = label.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val safePackage = packageName.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val backupDir = File(
+            Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS),
+            "File Explorer/App Backups/$safeLabel",
+        )
+        backupDir.mkdirs()
+
+        val baseSource = File(applicationInfo.sourceDir)
+        val baseTarget = File(backupDir, "$safePackage-base.apk")
+        baseSource.copyTo(baseTarget, overwrite = true)
+
+        applicationInfo.splitSourceDirs?.forEachIndexed { index, splitSource ->
+            val source = File(splitSource)
+            val splitName = source.name.ifBlank { "split-$index.apk" }
+            source.copyTo(File(backupDir, splitName), overwrite = true)
+        }
+
+        MediaScannerConnection.scanFile(this, arrayOf(backupDir.absolutePath), null, null)
+        return mapOf("path" to backupDir.absolutePath)
     }
 
     private fun setWallpaper(path: String): Boolean {
