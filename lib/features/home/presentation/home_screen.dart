@@ -528,6 +528,12 @@ class _ToolsSection extends ConsumerWidget {
         onTap: () => context.push('/downloader'),
       ),
       _Tool(
+        icon: Icons.fiber_new_rounded,
+        label: 'New Files',
+        color: const Color(0xFF00897B),
+        onTap: () => context.push(AppRoutes.newFiles),
+      ),
+      _Tool(
         icon: Icons.pie_chart_rounded,
         label: 'Analyzer',
         color: const Color(0xFF059669),

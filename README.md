@@ -25,6 +25,7 @@ feature below works end to end on a real device over wireless ADB.
 ### 🏠 Home Dashboard
 
 - ✅ Storage summary, category shortcuts, recent files, favorites, Recents entry.
+- ✅ New Files timeline for MediaStore-indexed additions, grouped by source folder and time period (Today, Yesterday, This week, Earlier), with thumbnails and direct Explorer navigation.
 - ✅ Live category counts on shortcuts (MediaStore-backed).
 - ✅ Media library entry points via `AppRoutes.media`.
 - ✅ App Manager with All/User/System tabs, app properties, launch/uninstall actions, base and split-APK backup, installed-APK archive browsing, and package-change refresh (2026-11-29).

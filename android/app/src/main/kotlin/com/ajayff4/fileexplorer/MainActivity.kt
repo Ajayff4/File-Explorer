@@ -571,6 +571,25 @@ class MainActivity: FlutterFragmentActivity() {
                             }.start()
                         }
                     }
+                    "queryNewFiles" -> {
+                        val limit = call.argument<Int>("limit") ?: 200
+                        Thread {
+                            try {
+                                val items = queryNewFiles(limit)
+                                Handler(Looper.getMainLooper()).post {
+                                    result.success(items)
+                                }
+                            } catch (error: Exception) {
+                                Handler(Looper.getMainLooper()).post {
+                                    result.error(
+                                        "query_failed",
+                                        error.message ?: "New files query failed",
+                                        null,
+                                    )
+                                }
+                            }
+                        }.start()
+                    }
                     "countMedia" -> {
                         val type = call.argument<String>("type")
                         val path = call.argument<String>("path")
@@ -1092,6 +1111,60 @@ class MainActivity: FlutterFragmentActivity() {
         val selection = "($dataColumn = ? OR $dataColumn LIKE ?) AND $dataColumn NOT LIKE ?"
         val selectionArgs = arrayOf(path, "$path/%", "%/.%")
         return queryMediaRows(uri, selection, selectionArgs)
+    }
+
+    @Suppress("DEPRECATION")
+    private fun queryNewFiles(limit: Int): List<Map<String, Any?>> {
+        val uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
+        val pathColumn = MediaStore.MediaColumns.DATA
+        val nameColumn = MediaStore.MediaColumns.DISPLAY_NAME
+        val sizeColumn = MediaStore.MediaColumns.SIZE
+        val addedColumn = MediaStore.MediaColumns.DATE_ADDED
+        val projection = arrayOf(pathColumn, nameColumn, sizeColumn, addedColumn)
+        val selection = "$pathColumn IS NOT NULL AND $addedColumn > 0"
+        val items = mutableListOf<Map<String, Any?>>()
+        val maxItems = limit.coerceIn(1, 500)
+
+        contentResolver.query(
+            uri,
+            projection,
+            selection,
+            null,
+            "$addedColumn DESC",
+        )?.use { cursor ->
+            val pathIndex = cursor.getColumnIndex(pathColumn)
+            val nameIndex = cursor.getColumnIndex(nameColumn)
+            val sizeIndex = cursor.getColumnIndex(sizeColumn)
+            val addedIndex = cursor.getColumnIndex(addedColumn)
+
+            while (cursor.moveToNext() && items.size < maxItems) {
+                val path = if (pathIndex >= 0) cursor.getString(pathIndex) else null
+                if (path.isNullOrEmpty() || hasHiddenSegment(path) || !File(path).isFile) {
+                    continue
+                }
+
+                val addedAtMs = if (addedIndex >= 0) {
+                    cursor.getLong(addedIndex) * 1000
+                } else {
+                    0L
+                }
+                if (addedAtMs <= 0L) continue
+
+                items.add(
+                    mapOf(
+                        "path" to path,
+                        "name" to if (nameIndex >= 0) {
+                            cursor.getString(nameIndex) ?: File(path).name
+                        } else {
+                            File(path).name
+                        },
+                        "sizeBytes" to if (sizeIndex >= 0) cursor.getLong(sizeIndex) else 0L,
+                        "addedAtMs" to addedAtMs,
+                    ),
+                )
+            }
+        }
+        return items
     }
 
     @Suppress("DEPRECATION")

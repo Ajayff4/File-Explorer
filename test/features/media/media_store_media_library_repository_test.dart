@@ -70,6 +70,38 @@ void main() {
       expect(await platform.queryMedia(MediaStoreMediaType.audio), isEmpty);
     });
 
+    test('queryNewFiles passes the result limit and maps added time', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(channel, (call) async {
+        expect(call.method, 'queryNewFiles');
+        expect(call.arguments['limit'], 200);
+        return [
+          {
+            'path': '/storage/emulated/0/Download/report.pdf',
+            'name': 'report.pdf',
+            'sizeBytes': '4096',
+            'addedAtMs': '1700000000000',
+          },
+          {
+            'path': '',
+            'name': 'ignored.txt',
+            'sizeBytes': 1,
+            'addedAtMs': 1700000000000,
+          },
+        ];
+      });
+
+      final files = await platform.queryNewFiles();
+
+      expect(files, hasLength(1));
+      expect(files.single.name, 'report.pdf');
+      expect(files.single.sizeBytes, 4096);
+      expect(
+        files.single.addedAt,
+        DateTime.fromMillisecondsSinceEpoch(1700000000000),
+      );
+    });
+
     test('countMedia returns the count from the channel', () async {
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
           .setMockMethodCallHandler(channel, (call) async {

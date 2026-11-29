@@ -8,6 +8,7 @@ Progress log for the Flutter application.
 - Android version updated to 1.1.1 (build 3), with release packaging for the universal media-enabled app.
 
 ### Added
+- **New Files timeline**: added a Home Tools entry and dedicated timeline that queries the newest MediaStore-indexed files, groups nearby additions by source folder and time period, shows thumbnails and counts, and opens the source folder in Explorer. It is separate from open-history Recents.
 - **App Manager**: added All/User/System app tabs, app properties (version, size, package name, target SDK, signing MD5), launch/uninstall actions, APK backup for base and split APKs, installed-APK content browsing, and automatic list refresh when packages change or the app resumes.
 - **Encryptor vault lock**: added an optional device-authentication gate for the encrypted-file list, independent of the whole-app lock.
 - **Recycle bin opt-out**: added a Settings switch that keeps recycle-bin deletion enabled by default while allowing permanent delete when disabled.
@@ -27,6 +28,7 @@ Progress log for the Flutter application.
 - Canceling Encryptor vault authentication no longer loops back into another prompt; the locked screen supports an explicit retry and back navigation.
 
 ### Verified
+- New Files timeline layout and card rendering were checked at a narrow widget-test viewport; the redesigned cards were visually verified on the connected Android device.
 - App Manager list, lazy app icons, All/User/System tabs, properties, and live package-change refresh were tested on-device with Android.
 - Encryptor vault authentication, canceled-prompt handling, and back navigation are covered by focused widget tests.
 - Video merger UI and native merge flow were tested on-device with Android.

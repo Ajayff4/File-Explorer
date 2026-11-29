@@ -16,6 +16,20 @@ class MediaStoreMediaItem {
   final DateTime modifiedAt;
 }
 
+class MediaStoreNewFile {
+  const MediaStoreNewFile({
+    required this.path,
+    required this.name,
+    required this.sizeBytes,
+    required this.addedAt,
+  });
+
+  final String path;
+  final String name;
+  final int sizeBytes;
+  final DateTime addedAt;
+}
+
 class MediaStorePlatform {
   const MediaStorePlatform({
     MethodChannel channel = const MethodChannel(
@@ -55,6 +69,30 @@ class MediaStorePlatform {
     return rawItems
         .whereType<Map<Object?, Object?>>()
         .map(_itemFromMap)
+        .where((item) => item.path.isNotEmpty)
+        .toList(growable: false);
+  }
+
+  /// Returns the newest indexed, visible files across external storage.
+  Future<List<MediaStoreNewFile>> queryNewFiles({int limit = 200}) async {
+    final result = await _channel.invokeListMethod<Object?>(
+      'queryNewFiles',
+      {'limit': limit},
+    );
+    final rawItems = result ?? const <Object?>[];
+
+    return rawItems
+        .whereType<Map<Object?, Object?>>()
+        .map(
+          (map) => MediaStoreNewFile(
+            path: map['path']?.toString() ?? '',
+            name: map['name']?.toString() ?? '',
+            sizeBytes: _intFrom(map['sizeBytes']),
+            addedAt: DateTime.fromMillisecondsSinceEpoch(
+              _intFrom(map['addedAtMs']),
+            ),
+          ),
+        )
         .where((item) => item.path.isNotEmpty)
         .toList(growable: false);
   }

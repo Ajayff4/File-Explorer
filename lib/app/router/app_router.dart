@@ -12,6 +12,7 @@ import 'package:file_explorer/features/media/presentation/media_library_screen.d
 import 'package:file_explorer/features/media/presentation/media_viewer_screen.dart';
 import 'package:file_explorer/features/media/presentation/text_file_viewer_screen.dart';
 import 'package:file_explorer/features/media/presentation/video_merge_screen.dart';
+import 'package:file_explorer/features/new_files/presentation/new_files_screen.dart';
 import 'package:file_explorer/features/nearby_sharing/presentation/nearby_share_screen.dart';
 import 'package:file_explorer/features/search/presentation/search_screen.dart';
 import 'package:file_explorer/features/analyzer/presentation/storage_analyzer_screen.dart';
@@ -140,6 +141,10 @@ List<RouteBase> buildAppRoutes() {
           builder: (context, state) => const VaultLockGate(
             child: EncryptorScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.newFiles,
+          builder: (context, state) => const NewFilesScreen(),
         ),
         GoRoute(
           path: AppRoutes.qrScanner,
@@ -296,6 +301,7 @@ class AppRoutes {
   static const analyzer = '/analyzer';
   static const recycleBin = '/recycle-bin';
   static const encryptor = '/encryptor';
+  static const newFiles = '/new-files';
   static const qrScanner = '/qr-scanner';
   static const nearbyShare = '/nearby';
   static const ftp = '/ftp';

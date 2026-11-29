@@ -64,6 +64,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Archives | `.7z` archives extract through Transfers, including password prompts; browsing/creation remains ZIP-only (2026-11-09, on-device untested). |
 | ✅ | Favorites | Persisted favorite folders, Home list, and Explorer star action. |
 | ✅ | Recents | Persisted recent folders/files and Home recent section setting support. |
+| ✅ | New Files | MediaStore-based addition timeline grouped by time period and source folder, with thumbnails and direct Explorer navigation (2026-11-29). |
 | ✅ | History backup | Auto-snapshots all history (transfers, downloads, QR, recents, favorites, settings) into hidden `File Explorer/.history`; restores automatically on reinstall, manual Back up now in Settings (2026-09-05). |
 | ✅ | Search | Search screen and route. |
 | ✅ | Search | Current-folder vs storage-root scope. |
