@@ -1,6 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 
+class ActiveLocalMediaNotifier extends ChangeNotifier {}
+
+final activeLocalMediaNotifier = ActiveLocalMediaNotifier();
+
+VideoPlayerController? activeLocalMediaController() => null;
+String? activeLocalMediaPath() => null;
+Future<void> closeActiveLocalMedia() async {}
+
 Widget localImageForPath({
   required String path,
   BoxFit fit = BoxFit.contain,

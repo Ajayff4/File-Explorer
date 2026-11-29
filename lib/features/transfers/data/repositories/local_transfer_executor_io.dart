@@ -48,6 +48,8 @@ class LocalTransferExecutor implements TransferExecutor {
           taskId: task.id,
           sourcePaths: sources,
           outputPath: destinationPath,
+          outputFormat:
+              p.extension(destinationPath).replaceFirst('.', '').toLowerCase(),
           onProgress: (progress) {
             final fraction = progress.fraction;
             if (fraction != null && totalBytes > 0) {

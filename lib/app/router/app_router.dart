@@ -28,6 +28,10 @@ import 'package:file_explorer/features/archive/presentation/archive_file_preview
 import 'package:file_explorer/features/documents/presentation/epub_viewer_screen.dart';
 import 'package:file_explorer/features/documents/presentation/pdf_viewer_screen.dart';
 import 'package:file_explorer/features/archive/presentation/archive_viewer_screen.dart';
+import 'package:file_explorer/features/media/presentation/local_media_source_stub.dart'
+    if (dart.library.io) 'package:file_explorer/features/media/presentation/local_media_source_io.dart';
+import 'package:path/path.dart' as p;
+import 'package:video_player/video_player.dart';
 import 'package:file_explorer/features/downloader/presentation/download_browse_screen.dart';
 import 'package:file_explorer/features/downloader/presentation/downloader_screen.dart';
 import 'package:flutter/material.dart';
@@ -412,88 +416,93 @@ class AppShell extends ConsumerWidget {
             ],
           ),
         ),
+        bottomNavigationBar: const _NowPlayingBar(),
       );
     }
 
     return Scaffold(
       body: _glassBody(child),
-      bottomNavigationBar: GlassBlur(
-        child: isSelectionMode
-            ? SelectionBottomBar(
-                selectedPaths: selectedPaths,
-                onExitSelection: () {
-                  ref
-                      .read(explorerControllerProvider.notifier)
-                      .exitSelectionMode();
-                },
-              )
-            : NavigationBar(
-                selectedIndex: selectedIndex,
-                onDestinationSelected: (index) => _go(context, ref, index),
-                destinations: [
-                  NavigationDestination(
-                    icon: _NavPill(
-                      selected: selectedIndex == 0,
-                      child: const Icon(Icons.dashboard_outlined),
-                    ),
-                    selectedIcon: _NavPill(
-                      selected: true,
-                      child: const Icon(Icons.dashboard_rounded),
-                    ),
-                    label: 'Home',
-                  ),
-                  NavigationDestination(
-                    icon: _NavPill(
-                      selected: selectedIndex == 1,
-                      child: const Icon(Icons.folder_outlined),
-                    ),
-                    selectedIcon: _NavPill(
-                      selected: true,
-                      child: const Icon(Icons.folder_rounded),
-                    ),
-                    label: 'Files',
-                  ),
-                  NavigationDestination(
-                    icon: _NavPill(
-                      selected: selectedIndex == 2,
-                      child: _TransferTabIcon(
-                        count: activeTransferCount,
-                        icon: const Icon(Icons.sync_alt_outlined),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const _NowPlayingBar(),
+          isSelectionMode
+              ? SelectionBottomBar(
+                  selectedPaths: selectedPaths,
+                  onExitSelection: () {
+                    ref
+                        .read(explorerControllerProvider.notifier)
+                        .exitSelectionMode();
+                  },
+                )
+              : NavigationBar(
+                  selectedIndex: selectedIndex,
+                  onDestinationSelected: (index) => _go(context, ref, index),
+                  destinations: [
+                    NavigationDestination(
+                      icon: _NavPill(
+                        selected: selectedIndex == 0,
+                        child: const Icon(Icons.dashboard_outlined),
                       ),
-                    ),
-                    selectedIcon: _NavPill(
-                      selected: true,
-                      child: _TransferTabIcon(
-                        count: activeTransferCount,
-                        icon: const Icon(Icons.sync_alt_rounded),
+                      selectedIcon: _NavPill(
+                        selected: true,
+                        child: const Icon(Icons.dashboard_rounded),
                       ),
+                      label: 'Home',
                     ),
-                    label: 'Transfers',
-                  ),
-                  NavigationDestination(
-                    icon: _NavPill(
-                      selected: selectedIndex == 3,
-                      child: const Icon(Icons.tune_outlined),
+                    NavigationDestination(
+                      icon: _NavPill(
+                        selected: selectedIndex == 1,
+                        child: const Icon(Icons.folder_outlined),
+                      ),
+                      selectedIcon: _NavPill(
+                        selected: true,
+                        child: const Icon(Icons.folder_rounded),
+                      ),
+                      label: 'Files',
                     ),
-                    selectedIcon: _NavPill(
-                      selected: true,
-                      child: const Icon(Icons.tune_rounded),
+                    NavigationDestination(
+                      icon: _NavPill(
+                        selected: selectedIndex == 2,
+                        child: _TransferTabIcon(
+                          count: activeTransferCount,
+                          icon: const Icon(Icons.sync_alt_outlined),
+                        ),
+                      ),
+                      selectedIcon: _NavPill(
+                        selected: true,
+                        child: _TransferTabIcon(
+                          count: activeTransferCount,
+                          icon: const Icon(Icons.sync_alt_rounded),
+                        ),
+                      ),
+                      label: 'Transfers',
                     ),
-                    label: 'Settings',
-                  ),
-                  NavigationDestination(
-                    icon: _NavPill(
-                      selected: selectedIndex == 4,
-                      child: const Icon(Icons.window_rounded),
+                    NavigationDestination(
+                      icon: _NavPill(
+                        selected: selectedIndex == 3,
+                        child: const Icon(Icons.tune_outlined),
+                      ),
+                      selectedIcon: _NavPill(
+                        selected: true,
+                        child: const Icon(Icons.tune_rounded),
+                      ),
+                      label: 'Settings',
                     ),
-                    selectedIcon: _NavPill(
-                      selected: true,
-                      child: const Icon(Icons.window_rounded),
+                    NavigationDestination(
+                      icon: _NavPill(
+                        selected: selectedIndex == 4,
+                        child: const Icon(Icons.window_rounded),
+                      ),
+                      selectedIcon: _NavPill(
+                        selected: true,
+                        child: const Icon(Icons.window_rounded),
+                      ),
+                      label: 'Windows',
                     ),
-                    label: 'Windows',
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ],
       ),
     );
   }
@@ -559,6 +568,151 @@ class AppShell extends ConsumerWidget {
   }
 
   Widget _withWindowControls(Widget child) => child;
+}
+
+class _NowPlayingBar extends StatelessWidget {
+  const _NowPlayingBar();
+
+  static const _audioExtensions = {
+    '.aac',
+    '.flac',
+    '.m4a',
+    '.mka',
+    '.mp3',
+    '.ogg',
+    '.opus',
+    '.wav',
+    '.wma',
+  };
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: activeLocalMediaNotifier,
+      builder: (context, _) {
+        final controller = activeLocalMediaController();
+        final path = activeLocalMediaPath();
+        if (controller == null || path == null) {
+          return const SizedBox.shrink();
+        }
+
+        return ValueListenableBuilder<VideoPlayerValue>(
+          valueListenable: controller,
+          builder: (context, value, _) {
+            final name = p.basename(path);
+            final scheme = Theme.of(context).colorScheme;
+            final duration = value.duration;
+            final position = value.position;
+
+            return Container(
+              height: 64,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(
+                color: scheme.surface.withValues(alpha: 0.92),
+                border: Border(
+                  top: BorderSide(
+                      color: scheme.outlineVariant.withValues(alpha: 0.35)),
+                ),
+              ),
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Rewind 10 seconds',
+                    onPressed: () => controller.seekTo(
+                      position - const Duration(seconds: 10) < Duration.zero
+                          ? Duration.zero
+                          : position - const Duration(seconds: 10),
+                    ),
+                    icon: const Icon(Icons.replay_10_rounded),
+                  ),
+                  Expanded(
+                    child: InkWell(
+                      onTap: () {
+                        final extension = p.extension(path).toLowerCase();
+                        final type = _audioExtensions.contains(extension)
+                            ? FileSystemEntryType.audio
+                            : FileSystemEntryType.video;
+                        context.push(
+                          AppRoutes.mediaViewer,
+                          extra: FileSystemEntry(
+                            name: name,
+                            path: path,
+                            type: type,
+                            modifiedAt: DateTime.now(),
+                          ),
+                        );
+                      },
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.titleSmall,
+                          ),
+                          Text(
+                            duration == Duration.zero
+                                ? 'Now playing'
+                                : '${_formatDuration(position)} / ${_formatDuration(duration)}',
+                            style: Theme.of(context)
+                                .textTheme
+                                .bodySmall
+                                ?.copyWith(
+                                  color:
+                                      scheme.onSurface.withValues(alpha: 0.68),
+                                ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: value.isPlaying ? 'Pause' : 'Play',
+                    onPressed: value.isInitialized
+                        ? () => value.isPlaying
+                            ? controller.pause()
+                            : controller.play()
+                        : null,
+                    icon: Icon(
+                      value.isPlaying
+                          ? Icons.pause_rounded
+                          : Icons.play_arrow_rounded,
+                    ),
+                    color: scheme.primary,
+                  ),
+                  IconButton(
+                    tooltip: 'Forward 10 seconds',
+                    onPressed: duration == Duration.zero
+                        ? null
+                        : () => controller.seekTo(
+                              position + const Duration(seconds: 10) > duration
+                                  ? duration
+                                  : position + const Duration(seconds: 10),
+                            ),
+                    icon: const Icon(Icons.forward_10_rounded),
+                  ),
+                  IconButton(
+                    tooltip: 'Close now playing',
+                    onPressed: closeActiveLocalMedia,
+                    icon: const Icon(Icons.close_rounded),
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return hours > 0 ? '$hours:$minutes:$seconds' : '$minutes:$seconds';
+  }
 }
 
 class _TransferTabIcon extends StatelessWidget {

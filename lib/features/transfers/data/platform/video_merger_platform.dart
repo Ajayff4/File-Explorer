@@ -86,6 +86,7 @@ class VideoMergerPlatform {
     required String outputPath,
     required void Function(VideoMergeProgress progress) onProgress,
     bool allowReencodeFallback = true,
+    String outputFormat = 'mp4',
   }) async {
     final subscription = events.listen((progress) {
       if (progress.taskId == taskId) {
@@ -101,6 +102,7 @@ class VideoMergerPlatform {
               'sourcePaths': sourcePaths,
               'outputPath': outputPath,
               'allowReencodeFallback': allowReencodeFallback,
+              'outputFormat': outputFormat,
             },
           ) ??
           const <Object?, Object?>{};

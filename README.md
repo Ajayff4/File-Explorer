@@ -91,7 +91,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Copy/move/rename/delete queue with `Paste here` picker.
 - ✅ Conflict choices: `Skip`, `Replace`, `Keep both`.
 - ✅ Persistent queue/history via Drift.
-- ✅ Video merger — select two or more videos, reorder clips, choose the output folder/name, and queue the merge. Compatible clips are concatenated losslessly via native `MediaExtractor`/`MediaMuxer` in both flavors; the `universal` flavor also re-encodes mismatched clips with the FFmpeg that ships in its media bundle (`standard` has no FFmpeg, so it keeps the lossless path only).
+- ✅ Video merger — select two or more videos, reorder clips, choose MP4/MKV/MOV output, and queue the merge. Compatible clips are concatenated losslessly via native `MediaExtractor`/`MediaMuxer`; mismatched clips are re-encoded with the bundled FFmpeg. Device-tested on Android.
 - ✅ Post-transfer MediaStore rescan so new files appear, moved sources update.
 
 ### 🗑️ Recycle Bin
@@ -111,7 +111,7 @@ feature below works end to end on a real device over wireless ADB.
 
 ### ⬇️ Downloader
 
-**Direct downloads (both flavors)**
+**Direct downloads (universal build)**
 
 - ✅ Paste any `http://` or `https://` file link and save it into the chosen folder.
 - ✅ Queue with live progress/speed, retry, pause/resume (HTTP Range), cancel, and a concurrent-download limit.
@@ -374,31 +374,17 @@ considered functional.
 
 ## 🔨 Build commands
 
-The app ships two Android **flavors**: `standard` keeps the Play-safe direct HTTP
-downloader but excludes the media engine (Chaquopy/Python/`ffmpeg`/`yt-dlp`):
-
-| Flavor | Target | Downloader |
-| --- | --- | --- |
-| `universal` | Sideload / F-Droid / GitHub | ✅ direct HTTP + media engine |
-| `standard` | Google Play | ✅ direct HTTP only; no media engine |
+The Android app ships as one universal build with the direct HTTP downloader,
+media engine (Chaquopy/Python/yt-dlp), and bundled FFmpeg support:
 
 ```bash
-# Full app (direct + media downloads)
-flutter build apk --flavor universal --dart-define=ENABLE_DOWNLOADER=true
-
-# Play Store build (direct HTTP; media engine disabled)
-flutter build apk --flavor standard --dart-define=ENABLE_DOWNLOADER=false
-
-# App bundle for Play
-flutter build appbundle --flavor standard --dart-define=ENABLE_DOWNLOADER=false
+flutter build apk --debug
+flutter build apk --release
+flutter build appbundle --release
 ```
 
-> The `ENABLE_DOWNLOADER` flag is compile-time (`const bool.fromEnvironment`) and now
-> gates only the **media engine** (`enableMediaDownloader`). The direct HTTP downloader,
-> queue, history, and downloader screens ship in both flavors. The Chaquopy Gradle plugin
-> is skipped for standard-only builds, and only `universal` configures a Python version +
-> `pip install yt-dlp`, so `standard` ships with no Python/yt-dlp/libchaquopy/FFmpeg. See
-> `docs/PLAY_STORE_FLAVORS.md` for the rationale and trace-verification steps.
+The media engine remains enabled in every build. FFmpeg also powers video-merger
+re-encoding and MP4/MKV/MOV output workflows.
 
 - **Android debug APK** — `flutter build apk --debug`
 - **Android release APK** — `flutter build apk --release`

@@ -2,6 +2,26 @@
 
 Progress log for the Flutter application.
 
+## 2026-11-29
+
+### Added
+- **Bottom Now Playing bar**: active audio and video playback remains controllable across app routes, with title, position, rewind/forward 10 seconds, play/pause, reopen-player action, and close action.
+- **Home Tools media shortcuts**: added dedicated Audio Player and Video Player tools, plus a direct Video Merger tool with clip selection.
+- **Audio folder vinyl artwork**: the Audio media-library list and grid now use theme-accented black vinyl disc icons instead of green folder icons.
+- **Merge output formats**: the merge screen offers MP4, MKV, and MOV output extensions; MKV/MOV use the bundled FFmpeg re-encode path.
+
+### Changed
+- Android builds now use a single universal build with bundled FFmpeg and media-engine support; flavor-specific standard/universal branching has been removed.
+- Reopening an initialized audio or video controller skips re-initialization, preserving current position and play/pause state.
+- Reused media controllers now notify the Now Playing surfaces whenever playback state or the active track changes.
+- Black vinyl discs keep the same appearance in light and dark themes; the label and center use the active theme primary accent.
+
+### Verified
+- Video merger UI and native merge flow were tested on-device with Android.
+- Audio and video background playback, reopening at the current position, and bottom-bar controls are being tested on-device.
+- Focused Flutter analysis passed for the updated media viewer, player state, Home tools, media library, and merge files.
+- The universal debug APK builds and installs successfully on the connected Android device.
+
 ## 2026-11-15
 
 ### Added
@@ -111,10 +131,8 @@ Progress log for the Flutter application.
   `--flavor universal`: both succeed. Standard APK contains no `libffmpeg` /
   Chaquopy traces; universal APK contains `lib/arm64-v8a/libffmpeg.so` and
   `lib/x86_64/libffmpeg.so` and declares `extractNativeLibs=true`.
-- **Untested on device:** no Android device was connected this session. The
-  merge UI, lossless muxer, cancellation, new-file presets, rich-icon
-  rendering, and FFmpeg execution from `nativeLibraryDir` (downloader + merge
-  fallback) still need a device pass. The FFmpeg re-encode fallback itself was
+- **Device verification completed later:** the merger UI and Android merge flow
+  were tested on-device in 2026-11-29. The FFmpeg re-encode fallback itself was
   previously verified on the x86_64 Android 14 emulator (2026-11-10, see
   `PROVENANCE.md`).
 

@@ -22,6 +22,7 @@ internal object ReencodeVideoMerger {
         job: VideoMergeJob,
         sourcePaths: List<String>,
         outputFile: File,
+        outputFormat: String,
         report: MergeProgressReporter,
     ) {
         if (job.cancelled.get()) {
@@ -85,7 +86,7 @@ internal object ReencodeVideoMerger {
         // executable into shared storage can fail on some Android FUSE
         // setups. The finished file is copied to the user's destination
         // afterwards with ordinary Java file APIs.
-        val tempOutput = File(context.cacheDir, "merge-${job.id}.mp4")
+        val tempOutput = File(context.cacheDir, "merge-${job.id}.${if (outputFormat == "mkv") "mkv" else if (outputFormat == "mov") "mov" else "mp4"}")
         tempOutput.delete()
         val command = mutableListOf(
             ffmpeg.absolutePath,
@@ -117,6 +118,12 @@ internal object ReencodeVideoMerger {
                 "160k",
                 "-movflags",
                 "+faststart",
+                "-f",
+                when (outputFormat) {
+                    "mkv" -> "matroska"
+                    "mov" -> "mov"
+                    else -> "mp4"
+                },
                 "-progress",
                 "pipe:1",
                 "-nostats",

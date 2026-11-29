@@ -404,11 +404,7 @@ class _MediaResultsView extends StatelessWidget {
             ),
             badgeCount: group.count,
             leading: kind == MediaLibraryKind.audio
-                ? KindFolderIcon(
-                    icon: kind.icon,
-                    color: FileEntryColors.audio,
-                    size: 56,
-                  )
+                ? const _VinylLibraryIcon(size: 56)
                 : null,
             onTap: () => _openMediaFolder(context, kind, group.path),
           );
@@ -637,6 +633,72 @@ enum _MediaMoreAction {
   sortTypeAsc,
 }
 
+class _VinylLibraryIcon extends StatelessWidget {
+  const _VinylLibraryIcon({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return SizedBox.square(
+      dimension: size,
+      child: CustomPaint(
+        painter: _VinylLibraryPainter(
+          labelColor: scheme.primary,
+          centerColor: scheme.onPrimary,
+        ),
+      ),
+    );
+  }
+}
+
+class _VinylLibraryPainter extends CustomPainter {
+  const _VinylLibraryPainter({
+    required this.labelColor,
+    required this.centerColor,
+  });
+
+  final Color labelColor;
+  final Color centerColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = size.shortestSide * 0.46;
+
+    canvas.drawCircle(center, radius, Paint()..color = const Color(0xFF080808));
+
+    for (var i = 1; i <= 5; i++) {
+      canvas.drawCircle(
+        center,
+        radius * i / 6,
+        Paint()
+          ..color = Colors.white.withValues(alpha: 0.12)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8,
+      );
+    }
+
+    canvas.drawCircle(
+      center,
+      radius * 0.28,
+      Paint()..color = labelColor,
+    );
+    canvas.drawCircle(
+      center,
+      radius * 0.045,
+      Paint()..color = centerColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _VinylLibraryPainter oldDelegate) {
+    return oldDelegate.labelColor != labelColor ||
+        oldDelegate.centerColor != centerColor;
+  }
+}
+
 class _MediaFolderTile extends ConsumerWidget {
   const _MediaFolderTile({
     required this.kind,
@@ -650,10 +712,7 @@ class _MediaFolderTile extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final entry = group.cover.entry;
     final kindIcon = switch (kind) {
-      MediaLibraryKind.audio => KindFolderIcon(
-          icon: kind.icon,
-          color: FileEntryColors.audio,
-        ),
+      MediaLibraryKind.audio => const _VinylLibraryIcon(size: 96),
       MediaLibraryKind.documents => KindFolderIcon(
           icon: kind.icon,
           color: FileEntryColors.document,

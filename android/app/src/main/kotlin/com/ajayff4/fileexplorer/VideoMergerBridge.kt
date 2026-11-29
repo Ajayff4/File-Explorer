@@ -76,6 +76,8 @@ fun setupVideoMergerBridge(activity: MainActivity, flutterEngine: FlutterEngine)
                 val outputPath = call.argument<String>("outputPath")
                 val allowFallback =
                     call.argument<Boolean>("allowReencodeFallback") ?: true
+                val outputFormat =
+                    call.argument<String>("outputFormat")?.lowercase() ?: "mp4"
                 if (id.isNullOrBlank() ||
                     sourcePaths == null ||
                     sourcePaths.size < 2 ||
@@ -106,6 +108,7 @@ fun setupVideoMergerBridge(activity: MainActivity, flutterEngine: FlutterEngine)
                                 sourcePaths = sourcePaths,
                                 outputPath = outputPath,
                                 allowFallback = allowFallback,
+                                outputFormat = outputFormat,
                             ) { fraction, message, currentPath ->
                                 reportProgress(
                                     job,
@@ -206,6 +209,7 @@ private fun mergeVideos(
     sourcePaths: List<String>,
     outputPath: String,
     allowFallback: Boolean,
+    outputFormat: String,
     report: (
         fraction: Double?,
         message: String?,
@@ -254,10 +258,31 @@ private fun mergeVideos(
         var reEncoded = false
         reporter.report(null, "Preparing clips", sourcePaths.first(), true)
         try {
-            mergeTrackCopy(job, sourcePaths, tempFile, reporter)
+            if (outputFormat == "mkv" || outputFormat == "mov") {
+                if (!allowFallback || !ReencodeVideoMerger.isAvailable(context)) {
+                    throw MergeIncompatibleException(
+                        "MKV and MOV output require the bundled FFmpeg encoder",
+                    )
+                }
+                reporter.report(null, "Re-encoding clips", sourcePaths.first(), true)
+                ReencodeVideoMerger.merge(
+                    context = context,
+                    job = job,
+                    sourcePaths = sourcePaths,
+                    outputFile = tempFile,
+                    outputFormat = outputFormat,
+                    report = reporter,
+                )
+                reEncoded = true
+            } else {
+                mergeTrackCopy(job, sourcePaths, tempFile, reporter)
+            }
         } catch (error: MergeCancelledException) {
             throw error
         } catch (error: Throwable) {
+            if (outputFormat == "mkv" || outputFormat == "mov") {
+                throw error
+            }
             if (!allowFallback || !ReencodeVideoMerger.isAvailable(context)) {
                 if (error is MergeIncompatibleException) {
                     throw error
@@ -282,6 +307,7 @@ private fun mergeVideos(
                 job = job,
                 sourcePaths = sourcePaths,
                 outputFile = tempFile,
+                outputFormat = outputFormat,
                 report = reporter,
             )
             reEncoded = true

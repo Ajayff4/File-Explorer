@@ -492,6 +492,24 @@ class _ToolsSection extends ConsumerWidget {
 
     final tools = <_Tool>[
       _Tool(
+        icon: Icons.music_note_rounded,
+        label: 'Audio Player',
+        color: const Color(0xFF7C3AED),
+        onTap: () => context.push(AppRoutes.media(MediaLibraryKind.audio)),
+      ),
+      _Tool(
+        icon: Icons.movie_rounded,
+        label: 'Video Player',
+        color: const Color(0xFF2563EB),
+        onTap: () => context.push(AppRoutes.media(MediaLibraryKind.videos)),
+      ),
+      _Tool(
+        icon: Icons.merge_type_rounded,
+        label: 'Video Merger',
+        color: const Color(0xFF6D4C41),
+        onTap: () => context.push(AppRoutes.videoMerge),
+      ),
+      _Tool(
         icon: Icons.folder_zip_rounded,
         label: 'Archiver',
         color: const Color(0xFF8D6E63),

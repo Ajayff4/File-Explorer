@@ -341,9 +341,8 @@ class MainActivity: FlutterActivity() {
 
         setupVideoMergerBridge(this, flutterEngine)
 
-        // The yt-dlp media engine (Chaquopy/Python) is wired only in the
-        // `universal` flavor; the `standard` flavor compiles a no-op of this
-        // same function. The direct HTTP downloader is Dart-only.
+        // The bundled yt-dlp media engine (Chaquopy/Python) and direct HTTP
+        // downloader are both available in this single app build.
         maybeSetupDownloaderBridge(this, flutterEngine)
 
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, storageChannel)

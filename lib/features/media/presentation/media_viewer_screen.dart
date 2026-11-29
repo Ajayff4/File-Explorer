@@ -6,9 +6,7 @@ import 'package:file_explorer/app/theme/glass.dart';
 import 'package:file_explorer/features/explorer/domain/entities/file_system_entry.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/entry_actions_button.dart';
 import 'package:file_explorer/features/explorer/presentation/widgets/file_entry_visuals.dart';
-import 'package:file_explorer/features/media/data/audio_visualizer.dart';
 import 'package:file_explorer/features/media/presentation/local_media_actions.dart';
-import 'package:file_explorer/features/media/presentation/widgets/audio_spectrum.dart';
 import 'package:file_explorer/features/media/presentation/local_media_source_stub.dart'
     if (dart.library.io) 'package:file_explorer/features/media/presentation/local_media_source_io.dart';
 import 'package:file_explorer/features/transfers/domain/entities/transfer_task.dart';
@@ -928,13 +926,22 @@ class _PlaybackPreviewState extends State<_PlaybackPreview> {
       return;
     }
     controller.addListener(_handlePlaybackTick);
-    _initialization = controller.initialize().then((_) {
+    if (controller.value.isInitialized) {
       controller.setLooping(false);
       _wasPlaying = controller.value.isPlaying;
+      _initialization = Future<void>.value();
       if (mounted) {
         setState(() {});
       }
-    });
+    } else {
+      _initialization = controller.initialize().then((_) {
+        controller.setLooping(false);
+        _wasPlaying = controller.value.isPlaying;
+        if (mounted) {
+          setState(() {});
+        }
+      });
+    }
   }
 
   @override
@@ -942,8 +949,8 @@ class _PlaybackPreviewState extends State<_PlaybackPreview> {
     final controller = _controller;
     _hideControlsTimer?.cancel();
     controller?.removeListener(_handlePlaybackTick);
-    controller?.dispose();
-    _wakelockChannel.invokeMethod<void>('disable');
+    // Keep the active controller and wakelock alive for background playback.
+    // The controller is replaced when a different local media path is selected.
     super.dispose();
   }
 
@@ -1361,99 +1368,35 @@ class _AudioPlayerSurface extends StatefulWidget {
 
 class _AudioPlayerSurfaceState extends State<_AudioPlayerSurface> {
   bool _playing = false;
-  bool _showSpectrum = false;
-  bool _spectrumLive = false;
-  bool _visualizerStartAttempted = false;
 
   @override
   void initState() {
     super.initState();
-    widget.controller.addListener(_syncVisualizer);
-    _syncVisualizer();
+    widget.controller.addListener(_syncPlaying);
+    _syncPlaying();
   }
 
   @override
   void didUpdateWidget(covariant _AudioPlayerSurface oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.controller != widget.controller) {
-      oldWidget.controller.removeListener(_syncVisualizer);
-      if (_spectrumLive) {
-        _spectrumLive = false;
-        unawaited(AudioVisualizer.stop());
-      }
-      _visualizerStartAttempted = false;
-      widget.controller.addListener(_syncVisualizer);
-      _syncVisualizer();
+      oldWidget.controller.removeListener(_syncPlaying);
+      widget.controller.addListener(_syncPlaying);
+      _syncPlaying();
     }
   }
 
-  /// Captures the output mix only while audio is actually playing; the
-  /// native effect is released on pause, track change, and dispose.
-  /// Start is attempted once per play episode (plus one delayed retry for
-  /// transient routing failures) so position-update ticks can't spam the
-  /// native effect constructor.
-  void _syncVisualizer() {
+  void _syncPlaying() {
     final playing = widget.controller.value.isPlaying;
     if (playing != _playing) {
       _playing = playing;
       if (mounted) setState(() {});
     }
-    if (!playing) {
-      // Pause: release the native effect (bars decay); next play retries it.
-      if (_spectrumLive) {
-        _spectrumLive = false;
-        unawaited(AudioVisualizer.stop());
-        if (mounted) setState(() {});
-      }
-      _visualizerStartAttempted = false;
-      return;
-    }
-    if (_visualizerStartAttempted) return;
-    _visualizerStartAttempted = true;
-    unawaited(_attemptVisualizerStart(retry: true));
-  }
-
-  Future<void> _attemptVisualizerStart({required bool retry}) async {
-    final ok = await AudioVisualizer.start();
-    if (!mounted) {
-      if (ok) unawaited(AudioVisualizer.stop());
-      return;
-    }
-    if (ok && widget.controller.value.isPlaying) {
-      setState(() {
-        _showSpectrum = true;
-        _spectrumLive = true;
-      });
-      return;
-    }
-    if (ok) unawaited(AudioVisualizer.stop());
-    // One delayed retry: output-mix attach can fail transiently while audio
-    // routing settles right after playback starts.
-    if (retry && !ok) {
-      await Future<void>.delayed(const Duration(seconds: 1));
-      if (!mounted || _spectrumLive) return;
-      if (widget.controller.value.isPlaying) {
-        await _attemptVisualizerStart(retry: false);
-        return;
-      }
-    }
-    // Native capture unavailable (some ROMs block the output mix): fall back
-    // to the synthesized beat-synced graph instead of the static disc.
-    if (!mounted || _showSpectrum) return;
-    if (widget.controller.value.isPlaying) {
-      setState(() {
-        _showSpectrum = true;
-        _spectrumLive = false;
-      });
-    }
   }
 
   @override
   void dispose() {
-    widget.controller.removeListener(_syncVisualizer);
-    if (_spectrumLive || _showSpectrum) {
-      unawaited(AudioVisualizer.stop());
-    }
+    widget.controller.removeListener(_syncPlaying);
     super.dispose();
   }
 
@@ -1461,7 +1404,6 @@ class _AudioPlayerSurfaceState extends State<_AudioPlayerSurface> {
   Widget build(BuildContext context) {
     final entry = widget.entry;
     final controller = widget.controller;
-    final color = colorForFileSystemEntry(context, entry);
     final colorScheme = Theme.of(context).colorScheme;
 
     return Column(
@@ -1475,10 +1417,7 @@ class _AudioPlayerSurfaceState extends State<_AudioPlayerSurface> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   _AudioArtwork(
-                    color: color,
-                    showSpectrum: _showSpectrum,
                     playing: _playing,
-                    live: _spectrumLive,
                   ),
                   const SizedBox(height: 24),
                   Text(
@@ -1518,43 +1457,149 @@ class _AudioPlayerSurfaceState extends State<_AudioPlayerSurface> {
   }
 }
 
-/// Center artwork for the audio player: the live spectrum when native FFT
-/// frames flow, a synthesized beat-synced graph where the ROM blocks
-/// capture, otherwise the static equalizer disc.
-class _AudioArtwork extends StatelessWidget {
-  const _AudioArtwork({
-    required this.color,
-    required this.showSpectrum,
-    required this.playing,
-    required this.live,
-  });
+class _AudioArtwork extends StatefulWidget {
+  const _AudioArtwork({required this.playing});
 
-  final Color color;
-  final bool showSpectrum;
   final bool playing;
-  final bool live;
+
+  @override
+  State<_AudioArtwork> createState() => _AudioArtworkState();
+}
+
+class _AudioArtworkState extends State<_AudioArtwork>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 12),
+    );
+    _syncRotation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AudioArtwork oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.playing != widget.playing) _syncRotation();
+  }
+
+  void _syncRotation() {
+    if (widget.playing) {
+      if (!_controller.isAnimating) _controller.repeat();
+    } else {
+      _controller.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
-    if (!showSpectrum) {
-      return Container(
-        width: 156,
-        height: 156,
-        decoration: BoxDecoration(
-          color: color.withValues(alpha: 0.18),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          Icons.graphic_eq_rounded,
-          size: 86,
-          color: color,
-        ),
+    final colorScheme = Theme.of(context).colorScheme;
+    return SizedBox(
+      width: 220,
+      height: 220,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, child) {
+          return Transform.rotate(
+            angle: _controller.value * 2 * math.pi,
+            child: CustomPaint(
+              painter: _VinylPainter(
+                recordColor: const Color(0xFF080808),
+                grooveColor: Colors.white.withValues(alpha: 0.12),
+                highlightColor: Colors.white,
+                labelColor: colorScheme.primary,
+                centerColor: colorScheme.primary,
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _VinylPainter extends CustomPainter {
+  const _VinylPainter({
+    required this.recordColor,
+    required this.grooveColor,
+    required this.highlightColor,
+    required this.labelColor,
+    required this.centerColor,
+  });
+
+  final Color recordColor;
+  final Color grooveColor;
+  final Color highlightColor;
+  final Color labelColor;
+  final Color centerColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final radius = math.min(size.width, size.height) * 0.42;
+
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = recordColor
+        ..style = PaintingStyle.fill,
+    );
+
+    for (var i = 1; i <= 7; i++) {
+      canvas.drawCircle(
+        center,
+        radius * i / 8,
+        Paint()
+          ..color = grooveColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 0.8,
       );
     }
-    return SizedBox(
-      height: 220,
-      child: AudioSpectrum(active: playing, color: color, simulated: !live),
+
+    final highlight = Paint()
+      ..shader = SweepGradient(
+        colors: [
+          highlightColor.withValues(alpha: 0.0),
+          highlightColor.withValues(alpha: 0.16),
+          highlightColor.withValues(alpha: 0.0),
+        ],
+        stops: const [0.0, 0.08, 0.16],
+      ).createShader(Rect.fromCircle(center: center, radius: radius));
+    canvas.drawCircle(center, radius - 1, highlight);
+
+    canvas.drawCircle(
+      center,
+      radius * 0.28,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [labelColor, labelColor.withValues(alpha: 0.72)],
+        ).createShader(Rect.fromCircle(center: center, radius: radius * 0.28)),
     );
+
+    canvas.drawCircle(
+      center,
+      radius * 0.045,
+      Paint()..color = centerColor,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _VinylPainter oldDelegate) {
+    return oldDelegate.recordColor != recordColor ||
+        oldDelegate.grooveColor != grooveColor ||
+        oldDelegate.highlightColor != highlightColor ||
+        oldDelegate.labelColor != labelColor ||
+        oldDelegate.centerColor != centerColor;
   }
 }
 

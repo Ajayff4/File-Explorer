@@ -8,6 +8,7 @@ import 'package:file_explorer/features/transfers/domain/entities/transfer_task.d
 import 'package:file_explorer/features/transfers/presentation/controllers/transfer_controller.dart';
 import 'package:file_explorer/shared/formatters/byte_format.dart';
 import 'package:file_explorer/shared/widgets/folder_picker_sheet.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:path/path.dart' as p;
@@ -25,6 +26,7 @@ class _VideoMergeScreenState extends ConsumerState<VideoMergeScreen> {
   late final List<String> _clips = List.of(widget.initialPaths);
   late final TextEditingController _nameController;
   late String _outputFolder;
+  String _outputFormat = 'mp4';
   String? _nameError;
   bool _queueing = false;
 
@@ -58,6 +60,34 @@ class _VideoMergeScreenState extends ConsumerState<VideoMergeScreen> {
     setState(() => _clips.removeAt(index));
   }
 
+  Future<void> _pickClips() async {
+    final result = await FilePicker.platform.pickFiles(
+      allowMultiple: true,
+      type: FileType.custom,
+      allowedExtensions: const [
+        'mp4',
+        'mkv',
+        'mov',
+        'webm',
+        'avi',
+        'm4v',
+        '3gp'
+      ],
+    );
+    if (result == null) return;
+
+    final paths = result.paths.whereType<String>().where(isVideoPath).toList();
+    if (paths.isEmpty || !mounted) return;
+
+    setState(() {
+      _clips
+        ..clear()
+        ..addAll(paths);
+      _outputFolder = p.dirname(paths.first);
+      _nameError = null;
+    });
+  }
+
   Future<void> _pickOutputFolder() async {
     final folder = await pickFolder(
       context,
@@ -73,7 +103,9 @@ class _VideoMergeScreenState extends ConsumerState<VideoMergeScreen> {
     if (_queueing) {
       return;
     }
-    final name = normalizeMergedVideoName(_nameController.text);
+    final name = normalizeMergedVideoName(
+      p.setExtension(_nameController.text.trim(), '.$_outputFormat'),
+    );
     if (!isValidMergedVideoName(name)) {
       setState(() => _nameError = 'Enter a valid file name');
       return;
@@ -170,76 +202,95 @@ class _VideoMergeScreenState extends ConsumerState<VideoMergeScreen> {
         children: [
           const Positioned.fill(child: GlassAmbientBackground()),
           SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.only(top: kToolbarHeight),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _MergeSummary(
-                      clipCount: _clips.length,
-                      totalBytes: _totalBytes(),
+            top: false,
+            bottom: true,
+            child: SingleChildScrollView(
+              padding:
+                  const EdgeInsets.fromLTRB(16, kToolbarHeight + 8, 16, 16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _MergeSummary(
+                    clipCount: _clips.length,
+                    totalBytes: _totalBytes(),
+                  ),
+                  if (_hasInvalidSelection)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Text(
+                        'Select at least two video files to merge.',
+                        style: TextStyle(color: scheme.error),
+                      ),
                     ),
-                    if (_hasInvalidSelection)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 10),
-                        child: Text(
-                          'Select at least two video files to merge.',
-                          style: TextStyle(color: scheme.error),
+                  const SizedBox(height: 12),
+                  if (_clips.isEmpty)
+                    SizedBox(
+                      height: 120,
+                      child: Center(
+                        child: OutlinedButton.icon(
+                          onPressed: _pickClips,
+                          icon: const Icon(Icons.add_photo_alternate_rounded),
+                          label: const Text('Select videos'),
                         ),
                       ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: _clips.isEmpty
-                          ? const Center(child: Text('No clips selected'))
-                          : ReorderableListView.builder(
-                              buildDefaultDragHandles: false,
-                              padding: const EdgeInsets.only(bottom: 8),
-                              itemCount: _clips.length,
-                              onReorderItem: _reorder,
-                              itemBuilder: (context, index) {
-                                final path = _clips[index];
-                                return Padding(
-                                  key: ValueKey(path),
-                                  padding:
-                                      const EdgeInsets.symmetric(vertical: 4),
-                                  child: _ClipTile(
-                                    entry: _entryFor(path),
-                                    index: index,
-                                    onRemove: () => _removeClip(index),
-                                  ),
-                                );
-                              },
+                    )
+                  else
+                    SizedBox(
+                      height: (_clips.length * 72.0).clamp(144.0, 280.0),
+                      child: ReorderableListView.builder(
+                        buildDefaultDragHandles: false,
+                        padding: const EdgeInsets.only(bottom: 8),
+                        itemCount: _clips.length,
+                        onReorderItem: _reorder,
+                        itemBuilder: (context, index) {
+                          final path = _clips[index];
+                          return Padding(
+                            key: ValueKey(path),
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: _ClipTile(
+                              entry: _entryFor(path),
+                              index: index,
+                              onRemove: () => _removeClip(index),
                             ),
+                          );
+                        },
+                      ),
                     ),
-                    const SizedBox(height: 8),
-                    _OutputCard(
-                      outputFolder: _outputFolder,
-                      nameController: _nameController,
-                      nameError: _nameError,
-                      onPickFolder: _pickOutputFolder,
-                      onNameChanged: (_) {
-                        if (_nameError != null) {
-                          setState(() => _nameError = null);
-                        }
-                      },
-                    ),
-                    const SizedBox(height: 12),
-                    FilledButton.icon(
-                      onPressed: canQueue ? _queueMerge : null,
-                      icon: _queueing
-                          ? const SizedBox.square(
-                              dimension: 18,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.merge_type_rounded),
-                      label: const Text('Queue merge'),
-                    ),
-                    const SizedBox(height: 4),
-                  ],
-                ),
+                  const SizedBox(height: 8),
+                  _OutputCard(
+                    outputFolder: _outputFolder,
+                    nameController: _nameController,
+                    outputFormat: _outputFormat,
+                    onFormatChanged: (format) {
+                      setState(() {
+                        _outputFormat = format;
+                        final baseName = p.basenameWithoutExtension(
+                          _nameController.text,
+                        );
+                        _nameController.text = '$baseName.$format';
+                        _nameError = null;
+                      });
+                    },
+                    nameError: _nameError,
+                    onPickFolder: _pickOutputFolder,
+                    onNameChanged: (_) {
+                      if (_nameError != null) {
+                        setState(() => _nameError = null);
+                      }
+                    },
+                  ),
+                  const SizedBox(height: 12),
+                  FilledButton.icon(
+                    onPressed: canQueue ? _queueMerge : null,
+                    icon: _queueing
+                        ? const SizedBox.square(
+                            dimension: 18,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.merge_type_rounded),
+                    label: const Text('Queue merge'),
+                  ),
+                ],
               ),
             ),
           ),
@@ -377,6 +428,8 @@ class _OutputCard extends StatelessWidget {
   const _OutputCard({
     required this.outputFolder,
     required this.nameController,
+    required this.outputFormat,
+    required this.onFormatChanged,
     required this.nameError,
     required this.onPickFolder,
     required this.onNameChanged,
@@ -384,6 +437,8 @@ class _OutputCard extends StatelessWidget {
 
   final String outputFolder;
   final TextEditingController nameController;
+  final String outputFormat;
+  final ValueChanged<String> onFormatChanged;
   final String? nameError;
   final VoidCallback onPickFolder;
   final ValueChanged<String> onNameChanged;
@@ -424,15 +479,42 @@ class _OutputCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 8),
-          TextField(
-            controller: nameController,
-            onChanged: onNameChanged,
-            textInputAction: TextInputAction.done,
-            decoration: InputDecoration(
-              labelText: 'Output file name',
-              helperText: 'MP4 · existing files are kept',
-              errorText: nameError,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: nameController,
+                  decoration: InputDecoration(
+                    labelText: 'Output file name',
+                    helperText: '$outputFormat · existing files are kept',
+                    errorText: nameError,
+                  ),
+                  onChanged: onNameChanged,
+                  textInputAction: TextInputAction.done,
+                ),
+              ),
+              const SizedBox(width: 12),
+              DropdownButtonHideUnderline(
+                child: DropdownButton<String>(
+                  value: outputFormat,
+                  onChanged: (value) {
+                    if (value != null) onFormatChanged(value);
+                  },
+                  items: const [
+                    DropdownMenuItem(value: 'mp4', child: Text('MP4')),
+                    DropdownMenuItem(value: 'mkv', child: Text('MKV')),
+                    DropdownMenuItem(value: 'mov', child: Text('MOV')),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'MKV and MOV use FFmpeg re-encoding',
+            style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                  color: scheme.onSurfaceVariant,
+                ),
           ),
         ],
       ),

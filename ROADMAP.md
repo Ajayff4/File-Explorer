@@ -12,9 +12,7 @@ The app is an early but usable file-manager vertical slice.
 - Source logo: `assets/brand/logo.png`.
 - Architecture: feature-first Flutter modules with Riverpod controllers, GoRouter navigation, Drift persistence, and repository boundaries.
 - Android phones are the product target.
-- Two Android build flavors ship from one codebase:
-  - `universal` — full app including the direct HTTP downloader and the media engine (Chaquopy + yt-dlp + ffmpeg); for sideload / F-Droid / GitHub.
-  - `standard` — Google Play build with the shared direct HTTP downloader but no media engine (no `yt-dlp`/Python/`ffmpeg`/libchaquopy, no `…/downloader` channel). The compile-time `enableMediaDownloader` flag (`ENABLE_DOWNLOADER`) hides Media mode, cookies, and the engine updater.
+- Android builds ship as one universal app with the direct HTTP downloader, bundled media engine (Chaquopy + yt-dlp + FFmpeg), and video-merger re-encoding support.
 - Fake/in-memory fallbacks exist only for development and automated tests.
 
 ## What Works Now
@@ -100,7 +98,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Encryption | `.ff4` AES-256-GCM encryption: encrypt/decrypt single files, folders (recursive), and multi-selects in place (2026-08-22). |
 | ✅ | Encryption | Optional file-name hiding (random id), lock icon in Explorer, and the `Encryptor` tool listing all `.ff4` files flat with list/grid + select-all (2026-08-22). |
 | ✅ | Encryption | Encrypt/decrypt run through the Transfer Station as queueable tasks with progress (2026-08-22). |
-| ✅ | Tools | **Save Current Wallpaper** (Home → Tools) copies the device's current home + lock screen wallpapers into `File Explorer/Wallpaper` (byte-for-byte, lossless PNG fallback), with an **Open** action that jumps into Explorer (2026-08-27). |
+| ✅ | Tools | Home Tools include Audio Player, Video Player, and Video Merger shortcuts, plus **Save Current Wallpaper** (which copies the device's current home + lock screen wallpapers into `File Explorer/Wallpaper`) (2026-11-29). |
 | ✅ | Media | Image and video thumbnails in media/explorer rows with icon fallback. |
 | ✅ | Media | Media folder view groups files by parent folder with counts and kind-specific names. |
 | ✅ | Media | Media folder view long-press opens Explorer with matching type filter. |
@@ -117,8 +115,8 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Players | Video player double-tap to seek forward/back 10s with ripple animation. |
 | ✅ | Players | Video player mute/unmute button. |
 | ✅ | Players | Video player keeps screen awake during playback via native wakelock channel. |
-| ✅ | Players | In-app audio player with seek, speed, volume, mute, loop, shuffle, previous/next, and details; live spectrum graph (native FFT, beat-synced fallback) + static "Audio Player" title (2026-09-05). |
-| ✅ | Media | Video merger from multi-select: reorder clips, lossless `MediaMuxer` concatenation, FFmpeg re-encode fallback in `universal`, queued through Transfers with progress/cancel (2026-11-14, on-device untested). |
+| ✅ | Players | In-app audio/video players preserve retained playback position and state across route exits; bottom app-wide Now Playing controls provide title, seeking, play/pause, reopen, and close (2026-11-29). In-app audio player also keeps seek, speed, volume, mute, loop, shuffle, previous/next, vinyl artwork, and details (2026-09-05). |
+| ✅ | Media | Video merger from multi-select: reorder clips, MP4/MKV/MOV output, lossless `MediaMuxer` concatenation, FFmpeg re-encode fallback, queued through Transfers with progress/cancel (2026-11-14, device-tested 2026-11-29). |
 | ✅ | Explorer | Compact four-column grid tiles with purple folder icons. |
 | ✅ | Explorer | Long-press opens item actions with Select, Share, Open with, transfer actions, and Properties. |
 | ✅ | Explorer | Range selection: select-to-item, select first/last, and shift-click extension across list and grid (2026-11-09, on-device untested). |
@@ -135,21 +133,21 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | UI polish | Rich file-type artwork (Tabler glyphs + brand colors) for documents, spreadsheets, presentations, code/languages, archives, media, apps, fonts, and disk images; real thumbnails preserved, folders keep folder icons (2026-11-14, on-device untested). |
 | ✅ | UI polish | Rounded bottom sheets with drag handle, filled rounded inputs with primary focus border, glass switches, rounded checkboxes, segmented buttons with primary selection. |
 | ✅ | UI polish | Home header is a pinned `SliverAppBar` (denser, always visible). |
-| ✅ | UI polish | Kind-specific folder icon (`KindFolderIcon`): gradient body + darker tab + glow; audio, documents, and archives media folder tiles use it in list and grid views (2026-08-22). |
+| ✅ | UI polish | Kind-specific media folder icons: audio folders use black vinyl discs with the active theme accent, while documents and archives keep their category folder artwork (2026-11-29). |
 | ✅ | UI polish | Pending queue color unified to blue (`1E88E5`) across Transfers and Downloader (was orange). |
 | ✅ | UI polish | Settings theme-mode segmented button: icons removed, compact density. |
 | ✅ | UI polish | Home category/shortcut tiles adopt the selected accent instantly at launch (no stale-purple flash); regression-tested (2026-08-20). |
 | ✅ | Windows | Multi-window — open multiple independent windows, each with its own folder, view mode, and back stack; switch via the **Windows** nav destination, which opens a live-thumbnail switcher (2026-08-23); swaps animate with a directional slide — forward enters from the right, back from the left (2026-09-04). |
 | ✅ | Settings | Persisted settings store and typed `AppSettings`. |
 | ✅ | Settings | Explorer, Transfers, and Search toggle groups wired into behavior. |
-| ✅ | Downloader | **Direct HTTP/HTTPS downloads in both flavors** — paste a file URL, stream to disk, live progress/speed, pause/resume via Range, cancel, retry, concurrency limit, Content-Disposition names, and persistent history (2026-11-15; engine/routing tests pass, on-device untested). |
+| ✅ | Downloader | **Direct HTTP/HTTPS downloads** — paste a file URL, stream to disk, live progress/speed, pause/resume via Range, cancel, retry, concurrency limit, Content-Disposition names, and persistent history (2026-11-15; universal build). |
 | ✅ | Downloader | **Media engine** — universal-only yt-dlp via Chaquopy (paste a media link, video/audio, quality presets, playlists, cookies, live progress/speed, retry, cancel, concurrency limit). Direct-file mode is shared with `standard`; the Media toggle, cookies, and engine updater are hidden there. See `docs/DOWNLOADER.md`. |
 | ✅ | Downloader | Pause/resume (in-place blocking hook; resume continues the same connection), cancel-of-paused, and paused-task restore. |
 | ✅ | Downloader | Completed tasks: copy-error action, completion datetime, and a polished kebab menu (Move to / Open folder / Browse). |
 | ✅ | Downloader | Browse/open-folder open a dedicated pushed view (`/downloader/browse`) so back returns to the downloader, not Explorer. |
 | ✅ | Downloader | Browse view and change-folder picker render as grids (thumbnails/icons, 4–8 responsive columns) via shared `DownloadEntryGrid`. |
 | ✅ | Downloader | Quality presets (Auto / 480p / 720p / 1080p / Max) persisted on the task row (drift schema v9) and honored in Python's format selection. |
-| ✅ | Downloader | Static **pure-LGPL** FFmpeg ships as `jniLibs/.../libffmpeg.so` and runs from `nativeLibraryDir` (Android 10+ W^X); used for video+audio merging (`-c copy`) and the video-merger re-encode fallback, with LGPL-2.1 text + provenance alongside (2026-11-14; APK packaging verified, on-device execution untested). |
+| ✅ | Downloader | Static **pure-LGPL** FFmpeg ships as `jniLibs/.../libffmpeg.so` and runs from `nativeLibraryDir` (Android 10+ W^X); used for video+audio merging (`-c copy`) and the device-tested video-merger re-encode fallback, with LGPL-2.1 text + provenance alongside (2026-11-14, tested 2026-11-29). |
 | ✅ | Downloader | **Threads video downloads** via a vendored yt-dlp extractor plugin that bypasses the login wall; auto re-registered after each in-app yt-dlp update (verified: resolves `threads.com` share + `@user/post` links). |
 | ✅ | Downloader | **Cookies import** — a Netscape `cookies.txt` can be imported in the Download settings card, is stored app-private, and is passed to yt-dlp as `cookiefile`; unblocks login-walled sites such as Instagram (2026-08-30). |
 | ⚠️ | Downloader | Site support limited to what `yt-dlp` (plus the vendored Threads plugin) can resolve; login-gated sites now work with imported cookies, but DRM does not. Sites that need request impersonation (`curl_cffi`, not bundled) still fail anonymously. See `docs/DOWNLOADER.md` → Limitations. |
@@ -413,7 +411,7 @@ complete, tested flows — no placeholder actions.
 | ☐ | RAR extraction | Skipped by decision — no permissively licensed decoder bundled; RAR creation remains out of scope. |
 | ✅ | PDF viewer | Native Android `PdfRenderer`, paginated with pinch-zoom, read-only (2026-11-09; Kotlin compiles and channel tests pass, on-device rendering untested). |
 | ✅ | EPUB viewer | In-app container/OPF/spine parser and chapter reader, read-only (2026-11-09; parser tests pass, untested on device). |
-| ✅ | Video merger | Concatenate selected clips in user order through a reorderable screen and the Transfer Station. Native track-copy muxing runs in both flavors; `universal` adds an FFmpeg MPEG-4/AAC re-encode fallback for incompatible clips using the FFmpeg it already bundles for the downloader (2026-11-14; controller/executor/domain/widget tests pass, untested on device). |
+| ✅ | Video merger | Concatenate selected clips in user order through a reorderable screen and the Transfer Station. MP4/MKV/MOV output is selectable; native track-copy muxing handles compatible clips and the bundled FFmpeg re-encodes incompatible clips (2026-11-14; controller/executor/domain/widget tests pass and device-tested 2026-11-29). |
 | ✅ | Rich file-type icons | Extension-letter badges replaced with Tabler file-type artwork and brand colors for documents, spreadsheets, code, archives, media, apps, fonts, and disk images; real thumbnails still preferred (2026-11-14; unit/widget tests pass, untested on device). |
 | ☐ | SQLite/hex viewer | Read-only; lowest priority inside P1. |
 | ✅ | General HTTP downloader | Direct `http(s)://` file downloads through the shared downloader queue/history. `HttpDirectDownloadEngine` streams via `dart:io`, with Content-Disposition/RFC 5987 filenames, redirect-path fallback, unique same-name files, Range resume, pause/cancel, and partial-file cleanup; `RoutingDownloadEngine` selects direct vs media by `DownloadMediaType.file` (2026-11-15; 9 HTTP engine + 5 routing tests pass, on-device untested). |
