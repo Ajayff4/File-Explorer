@@ -108,6 +108,7 @@ feature below works end to end on a real device over wireless ADB.
 - ✅ Encrypt/decrypt single files, folders (recursive), and multi-selects in place.
 - ✅ Optional file-name hiding (random id) with name/type recovery on decrypt.
 - ✅ `Encryptor` tool listing all `.ff4` files flat (list/grid, select-all, bulk decrypt).
+- ✅ Optional biometric/device-credential lock for the Encryptor list, separate from the whole-app lock.
 - ✅ Encrypt/decrypt run through the Transfer Station as queueable tasks with progress.
 
 ### ⬇️ Downloader

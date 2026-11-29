@@ -9,6 +9,7 @@ Progress log for the Flutter application.
 
 ### Added
 - **App Manager**: added All/User/System app tabs, app properties (version, size, package name, target SDK, signing MD5), launch/uninstall actions, APK backup for base and split APKs, installed-APK content browsing, and automatic list refresh when packages change or the app resumes.
+- **Encryptor vault lock**: added an optional device-authentication gate for the encrypted-file list, independent of the whole-app lock.
 - **Recycle bin opt-out**: added a Settings switch that keeps recycle-bin deletion enabled by default while allowing permanent delete when disabled.
 - **Bottom Now Playing bar**: active audio and video playback remains controllable across app routes, with title, position, rewind/forward 10 seconds, play/pause, reopen-player action, and close action.
 - **Home Tools media shortcuts**: added dedicated Audio Player and Video Player tools, plus a direct Video Merger tool with clip selection.
@@ -22,11 +23,16 @@ Progress log for the Flutter application.
 - Reused media controllers now notify the Now Playing surfaces whenever playback state or the active track changes.
 - Black vinyl discs keep the same appearance in light and dark themes; the label and center use the active theme primary accent.
 
+### Fixed
+- Canceling Encryptor vault authentication no longer loops back into another prompt; the locked screen supports an explicit retry and back navigation.
+
 ### Verified
 - App Manager list, lazy app icons, All/User/System tabs, properties, and live package-change refresh were tested on-device with Android.
+- Encryptor vault authentication, canceled-prompt handling, and back navigation are covered by focused widget tests.
 - Video merger UI and native merge flow were tested on-device with Android.
 - Audio and video background playback, reopening at the current position, and bottom-bar controls are being tested on-device.
 - Focused Flutter analysis passed for the updated media viewer, player state, Home tools, media library, and merge files.
+- The updated debug APK, including the Encryptor vault lock, builds and installs successfully on the connected Android device.
 - The universal debug APK builds and installs successfully on the connected Android device.
 
 ## 2026-11-15

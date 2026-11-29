@@ -99,6 +99,7 @@ The app is an early but usable file-manager vertical slice.
 | ✅ | Encryption | `.ff4` AES-256-GCM encryption: encrypt/decrypt single files, folders (recursive), and multi-selects in place (2026-08-22). |
 | ✅ | Encryption | Optional file-name hiding (random id), lock icon in Explorer, and the `Encryptor` tool listing all `.ff4` files flat with list/grid + select-all (2026-08-22). |
 | ✅ | Encryption | Encrypt/decrypt run through the Transfer Station as queueable tasks with progress (2026-08-22). |
+| ✅ | Encryption | Optional independent device-authentication lock for the Encryptor list; relocks after backgrounding, with cancel/retry/back handling (2026-11-29). |
 | ✅ | Tools | Home Tools include App Manager, Audio Player, Video Player, and Video Merger shortcuts, plus **Save Current Wallpaper** (which copies the device's current home + lock screen wallpapers into `File Explorer/Wallpaper`) (2026-11-29). |
 | ✅ | Media | Image and video thumbnails in media/explorer rows with icon fallback. |
 | ✅ | Media | Media folder view groups files by parent folder with counts and kind-specific names. |

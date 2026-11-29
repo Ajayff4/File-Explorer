@@ -75,6 +75,32 @@ class SettingsScreen extends ConsumerWidget {
                   );
                 },
               ),
+              _SettingsSwitchTile(
+                title: 'Lock encrypted files',
+                subtitle: 'Require authentication before showing the vault',
+                value: settings.vaultProtectionEnabled,
+                onChanged: (value) async {
+                  if (value) {
+                    final confirmed = await AppLockGate.authenticate();
+                    if (!confirmed) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            content: Text(
+                              'Authentication unavailable or cancelled',
+                            ),
+                          ),
+                        );
+                      }
+                      return;
+                    }
+                  }
+                  await controller.setBool(
+                    SettingKey.vaultProtectionEnabled,
+                    value,
+                  );
+                },
+              ),
             ],
           ),
           _SettingsSection(

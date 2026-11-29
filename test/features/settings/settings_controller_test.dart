@@ -20,12 +20,14 @@ void main() {
 
     await controller.setBool(SettingKey.showHiddenFiles, true);
     await controller.setBool(SettingKey.useIndexedSearch, false);
+    await controller.setBool(SettingKey.vaultProtectionEnabled, true);
 
     final reloadedController = SettingsController(store);
     await reloadedController.loadSettings();
 
     expect(reloadedController.state.settings.showHiddenFiles, isTrue);
     expect(reloadedController.state.settings.useIndexedSearch, isFalse);
+    expect(reloadedController.state.settings.vaultProtectionEnabled, isTrue);
   });
 
   test('resets settings to defaults', () async {

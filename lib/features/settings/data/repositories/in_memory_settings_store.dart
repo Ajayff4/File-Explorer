@@ -72,6 +72,8 @@ class InMemorySettingsStore implements SettingsStore {
           defaults.showTransferStation,
       appProtectionEnabled: boolValues[SettingKey.appProtectionEnabled] ??
           defaults.appProtectionEnabled,
+      vaultProtectionEnabled: boolValues[SettingKey.vaultProtectionEnabled] ??
+          defaults.vaultProtectionEnabled,
       themeMode: readThemeMode(),
       themeAccent: readThemeAccent(),
       homeFolderPath: homeFolderValue == null || homeFolderValue.isEmpty

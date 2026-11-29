@@ -20,6 +20,7 @@ import 'package:file_explorer/features/recycle_bin/presentation/recycle_bin_scre
 import 'package:file_explorer/features/encryption/presentation/encryptor_screen.dart';
 import 'package:file_explorer/features/qr_scanner/presentation/qr_scanner_screen.dart';
 import 'package:file_explorer/features/settings/presentation/settings_screen.dart';
+import 'package:file_explorer/features/encryption/presentation/vault_lock_gate.dart';
 import 'package:file_explorer/app/window/window_manager.dart';
 import 'package:file_explorer/app/theme/glass.dart';
 import 'package:file_explorer/features/explorer/presentation/explorer_view_mode.dart';
@@ -136,7 +137,9 @@ List<RouteBase> buildAppRoutes() {
         ),
         GoRoute(
           path: AppRoutes.encryptor,
-          builder: (context, state) => const EncryptorScreen(),
+          builder: (context, state) => const VaultLockGate(
+            child: EncryptorScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.qrScanner,

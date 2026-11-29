@@ -52,6 +52,8 @@ class DriftSettingsStore implements SettingsStore {
           values[SettingKey.showTransferStation.storageKey] == 'true',
       appProtectionEnabled:
           values[SettingKey.appProtectionEnabled.storageKey] == 'true',
+      vaultProtectionEnabled:
+          values[SettingKey.vaultProtectionEnabled.storageKey] == 'true',
       themeMode: readThemeMode(),
       themeAccent: readThemeAccent(),
       homeFolderPath: homeFolderValue == null || homeFolderValue.isEmpty

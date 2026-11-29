@@ -12,7 +12,24 @@ class AppLockGate extends ConsumerStatefulWidget {
 
   final Widget child;
 
-  static Future<bool> authenticate() async {
+  static Future<bool>? _pendingAuthentication;
+
+  static bool get credentialPromptInProgress => _pendingAuthentication != null;
+
+  static Future<bool> authenticate() {
+    final pending = _pendingAuthentication;
+    if (pending != null) return pending;
+
+    final authentication = _authenticateDeviceCredential();
+    _pendingAuthentication = authentication;
+    return authentication.whenComplete(() {
+      if (identical(_pendingAuthentication, authentication)) {
+        _pendingAuthentication = null;
+      }
+    });
+  }
+
+  static Future<bool> _authenticateDeviceCredential() async {
     try {
       final result = await const MethodChannel(
         'com.ajayff4.fileexplorer/app_lock',
@@ -77,7 +94,7 @@ class _AppLockGateState extends ConsumerState<AppLockGate>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.hidden ||
         state == AppLifecycleState.paused) {
-      if (_authInProgress) {
+      if (_authInProgress || AppLockGate.credentialPromptInProgress) {
         return;
       }
       _wasInBackground = true;

@@ -26,6 +26,7 @@ class AppSettings {
     this.useIndexedSearch = true,
     this.showTransferStation = true,
     this.appProtectionEnabled = false,
+    this.vaultProtectionEnabled = false,
     this.themeMode = AppThemeMode.dark,
     this.themeAccent = AppThemeAccent.purple,
     this.homeFolderPath,
@@ -40,6 +41,7 @@ class AppSettings {
   final bool useIndexedSearch;
   final bool showTransferStation;
   final bool appProtectionEnabled;
+  final bool vaultProtectionEnabled;
 
   final AppThemeMode themeMode;
   final AppThemeAccent themeAccent;
@@ -55,6 +57,7 @@ class AppSettings {
     bool? useIndexedSearch,
     bool? showTransferStation,
     bool? appProtectionEnabled,
+    bool? vaultProtectionEnabled,
     AppThemeMode? themeMode,
     AppThemeAccent? themeAccent,
     Object? homeFolderPath = _unsetHomeFolderPath,
@@ -69,6 +72,8 @@ class AppSettings {
       useIndexedSearch: useIndexedSearch ?? this.useIndexedSearch,
       showTransferStation: showTransferStation ?? this.showTransferStation,
       appProtectionEnabled: appProtectionEnabled ?? this.appProtectionEnabled,
+      vaultProtectionEnabled:
+          vaultProtectionEnabled ?? this.vaultProtectionEnabled,
       themeMode: themeMode ?? this.themeMode,
       themeAccent: themeAccent ?? this.themeAccent,
       homeFolderPath: identical(homeFolderPath, _unsetHomeFolderPath)
@@ -86,6 +91,7 @@ enum SettingKey {
   useIndexedSearch('use_indexed_search'),
   showTransferStation('show_transfer_station'),
   appProtectionEnabled('app_protection_enabled'),
+  vaultProtectionEnabled('vault_protection_enabled'),
   themeMode('theme_mode'),
   themeAccent('theme_accent'),
   homeFolder('home_folder');

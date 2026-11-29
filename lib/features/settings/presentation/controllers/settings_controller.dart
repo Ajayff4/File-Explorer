@@ -118,6 +118,8 @@ class SettingsController extends StateNotifier<SettingsState> {
         current.copyWith(showTransferStation: value),
       SettingKey.appProtectionEnabled =>
         current.copyWith(appProtectionEnabled: value),
+      SettingKey.vaultProtectionEnabled =>
+        current.copyWith(vaultProtectionEnabled: value),
       SettingKey.themeMode => current,
       SettingKey.themeAccent => current,
       SettingKey.homeFolder => current,
